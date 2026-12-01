@@ -1886,7 +1886,7 @@ def showconfigpath():
 
     print("You will be returned to the previous menu if you choose to open the file in a text editor automatically.\n")
     
-    editor = None
+    cmdline = None
     if platform.system() == "Windows":
         if shutil.which("notepad"):
             cmdline = ["notepad"]
