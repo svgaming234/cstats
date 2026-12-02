@@ -337,6 +337,13 @@ def displayworldmap(x, y, z):
     # y level is incremented by 2 to make the player not spawn in the floor
     print("\nView on Bluemap:\nhttps://world.retromc.org/bluemap/#overworld:" + str(x) + ":" + str(y + 2) + ":" + str(z) + ":0:0:0:0:0:free")
 
+def printifexistsinlist(requestlist, item, fallback = "0"):
+    # jank function to fix rmc playerstats randomly not populating fields with data if the value is 0
+    if item in requestlist:
+        return requestlist[item]
+    else: 
+        return fallback
+
 def commaloop(value, separator = ", "):
     if value != 0:
         print(separator, end = "")
@@ -859,45 +866,35 @@ class RetroMC:
 
         print("Rank: " + rank)
         print("Note: \"Real\" rank shown here, not user prefix set with /prefix")
-        print("Balance: $" + str(round(request5["money"], 2)))
+        print("Balance: $" + str(round(printifexistsinlist(request5, "money"), 2)))
 
         print("\nOnline: " + str(request["online"]))
         
-        print("GeoIP country code (can be inaccurate): ", end="")
-        try:
-            print(str(request5["country"]))
-        except KeyError:
-            print("Missing data :(")
+        print("GeoIP country code (can be inaccurate): " + str(printifexistsinlist(request5, "country", "Missing data :(")))
 
         print("\nPlaytime: " + str(round(request5["playTime"] / 60 / 60, 2)) + " hours")
         print("First join: " + unixtimetotime(request5["firstJoin"]))
         print("Last join: " + unixtimetotime(request5["lastJoin"]))
-        print("Join count: " + str(request5["joinCount"]))
+        print("Join count: " + str(printifexistsinlist(request5, "joinCount")))
 
-        print("\nTrust level: " + str(request5["trustLevel"]))
-        print("Trust score: " + str(round(request5["trustScore"], 2)))
+        print("\nTrust level: " + str(printifexistsinlist(request5, "trustLevel")))
+        print("Trust score: " + str(round(printifexistsinlist(request5, "trustScore"), 2)))
 
-        print("\nBlocks traveled: " + str(request5["metersTraveled"]) + " blocks")
-        print("Blocks broken: " + str(request5["blocksDestroyed"]))
-        print("Blocks placed: " + str(request5["blocksPlaced"]))
-        print("Deaths: " + str(request5["playerDeaths"]))
-        print("Players killed: ", end="")
-        try:
-            print(str(request5["playersKilled"]))
-        except:
-            print("0")
-        print("Mobs killed: " + str(request5["creaturesKilled"]))
-        print("Items dropped: " + str(request5["itemsDropped"]))
+        print("\nBlocks traveled: " + str(printifexistsinlist(request5, "metersTraveled")) + " blocks")
+        print("Blocks broken: " + str(printifexistsinlist(request5, "blocksDestroyed")))
+        print("Blocks placed: " + str(printifexistsinlist(request5, "blocksPlaced")))
+        print("Deaths: " + str(printifexistsinlist(request5, "playerDeaths")))
+        print("Players killed: " + str(printifexistsinlist(request5, "playersKilled")))
+        print("Mobs killed: " + str(printifexistsinlist(request5, "creaturesKilled")))
+        print("Items dropped: " + str(printifexistsinlist(request5, "itemsDropped")))
 
         print("\nSpleef statistics:")
-        try:
-            print("Matches played: " + str(request5["gamemaster_spleef_games_played"]))
-            print("Victories: " + str(request5["gamemaster_spleef_games_won"]))
-            print("Matches spectated: " + str(request5["gamemaster_spleef_matches_spectated"]))
-            print("Snow blocks broken: " + str(request5["gamemaster_spleef_blocks_broken"]))
-            print("Snowballs thrown: " + str(request5["gamemaster_spleef_snowballs_thrown"]) + "\n")
-        except KeyError:
-            print("Missing data :(\n")
+
+        print("Matches played: " + str(printifexistsinlist(request5, "gamemaster_spleef_games_played")))
+        print("Victories: " + str(printifexistsinlist(request5, "gamemaster_spleef_games_won")))
+        print("Matches spectated: " + str(printifexistsinlist(request5, "gamemaster_spleef_matches_spectated")))
+        print("Snow blocks broken: " + str(printifexistsinlist(request5, "gamemaster_spleef_blocks_broken")))
+        print("Snowballs thrown: " + str(printifexistsinlist(request5, "gamemaster_spleef_snowballs_thrown")) + "\n")
 
         try:
             if request["x"] == 0 and request["y"] == 0 and request["z"] == 0:
