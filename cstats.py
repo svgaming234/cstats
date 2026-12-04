@@ -429,7 +429,10 @@ def randomquote():
         "\"anyone wanna place a hit on someone\" - bb771",
         "\"isle\" - tronitas46",
         "\"No encontrado ;)\" - The RetroMC API",
-        "\"boss makes a dollar, I make a dime. This is why I play rmc on company time\" - 0pyr"
+        "\"boss makes a dollar, I make a dime. This is why I play rmc on company time\" - 0pyr",
+        "\"wtf is audioprocessingobject\" - SvGaming234",
+        "\"wdym other updates are in progress\" - SvGaming234",
+        "\"just try catch every single thing in playerstats at this point\" - Pilzhut5"
     ]
 
     print(c.yellow + splashes[random.randint(0, len(splashes) - 1)] + c.reset)
