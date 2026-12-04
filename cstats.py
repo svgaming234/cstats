@@ -110,6 +110,8 @@ def generateconfig(confoption):
         conf["general"]["changeWindowTitle"] = "True"
     elif confoption == "enableLegacyTrackerAutoRefresh":
         conf["general"]["enableLegacyTrackerAutoRefresh"] = "True"
+    elif confoption == "enableChatAutoRefresh":
+        conf["general"]["enableChatAutoRefresh"] = "True"
     elif confoption == "highlightBlackColorCodes":
         conf["general"]["highlightBlackColorCodes"] = "False"
     elif confoption == "defaultSubMenu":
@@ -133,6 +135,7 @@ def generateallconfigs():
     generateconfig("checkForUpdates")
     generateconfig("changeWindowTitle")
     generateconfig("enableLegacyTrackerAutoRefresh")
+    generateconfig("enableChatAutoRefresh")
     generateconfig("highlightBlackColorCodes")
     generateconfig("defaultSubMenu")
     generateconfig("showLocationMaps")
@@ -178,6 +181,7 @@ def readallconfigs():
     readconfig("general", "checkForUpdates")
     readconfig("general", "changeWindowTitle")
     readconfig("general", "enableLegacyTrackerAutoRefresh")
+    readconfig("general", "enableChatAutoRefresh")
     readconfig("general", "highlightBlackColorCodes")
     readconfig("general", "defaultSubMenu")
     readconfig("general", "showCharts")
@@ -470,30 +474,60 @@ class RetroMC:
         rmc.menu()
 
     @staticmethod
-    def chat():
-        request, status = getapi("https://api.retromc.org/api/v1/server/chat")
-
+    def chatthread(stopevent):
+        printedMessages = []
         print("Displaying recently sent messages. (does " + c.aqua + "NOT" + c.reset + " display Discord messages)\n")
+        if confvalues["enableChatAutoRefresh"]:
+            print("Press " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu\n")
+        while True:
+            request, status = getapi("https://api.retromc.org/api/v1/server/chat")
 
-        for i in range(0, len(request["messages"])): 
-            listfmt = "{display}: {message}"
-            # remove Â from display names because the api puts them there for no reason
-            displayname = removeweirda(request["messages"][i]["display_name"])
+            if stopevent.is_set():
+                break
 
-            if request["messages"][i]["channel"] == "global":
-                print(listfmt.format(
-                    display = ccparser(displayname), 
-                    message = ccparser(request["messages"][i]["message"])
-                ))
-            # system seems to be used for join/leave messages
-            elif request["messages"][i]["channel"] == "system":
-                print(ccparser(request["messages"][i]["message"]))
-            # didnt see any other types while testing, this should make it clear if there is anything else
+            for i in range(0, len(request["messages"])):
+                if request["messages"][i] not in printedMessages:
+                    printedMessages.append(request["messages"][i])
+                    listfmt = "{display}: {message}"
+                    # remove Â from display names because the api puts them there for no reason
+                    displayname = removeweirda(request["messages"][i]["display_name"])
+
+                    if request["messages"][i]["channel"] == "global":
+                        print(listfmt.format(
+                            display = ccparser(displayname),
+                            message = ccparser(request["messages"][i]["message"])
+                        ))
+                    # system seems to be used for join/leave messages
+                    elif request["messages"][i]["channel"] == "system":
+                        print(ccparser(request["messages"][i]["message"]))
+                    # didnt see any other types while testing, this should make it clear if there is anything else
+                    else:
+                        print(c.red + "[UNKNOWN MESSAGE TYPE] " + c.reset + ccparser(request["messages"][i]["message"]))
+
+            if stopevent.is_set():
+                break
+            # This is for cleaning up the list to prevent the RAM from filling over time
+            for msg in request["messages"]:
+                if msg not in printedMessages:
+                    printedMessages.pop(0)
+
+            if confvalues["enableChatAutoRefresh"]:
+                time.sleep(2)
+                if stopevent.is_set():
+                    break
             else:
-                print(c.red + "[UNKNOWN MESSAGE TYPE] " + c.reset + ccparser(request["messages"][i]["message"]))
+                print("\nPress " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu", end="")
+                break
 
+    @staticmethod
+    def chat():
+        stopevent = threading.Event()
+        initthread = threading.Thread(target=rmc.chatthread, args=(stopevent,))
+        initthread.start()
+        #initthread.join()
 
-        entertocontinue()
+        input()
+        stopevent.set()
         rmc.menu()
 
     @staticmethod
