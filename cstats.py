@@ -53,36 +53,50 @@ def cls():
 
 # not using ccparser for colors everywhere for performance reasons
 class colors:
-    # cstats color scheme colors
-    reset = "\033[0m"
-    red = "\033[91m"
-    aqua = "\033[96m"
-    yellow = "\033[93m"
-    white = "\033[39m"
+    def __init__(self):
+        # cstats color scheme colors
+        self.reset = "\033[0m"
+        if confvalues["eightColorMode"]:
+            self.red = "\033[31m"
+            self.aqua = "\033[36m"
+            self.yellow = "\033[33m"
+        else:
+            self.red = "\033[91m"
+            self.aqua = "\033[96m"
+            self.yellow = "\033[93m"
+        self.white = "\033[39m"
 
-    # mc colors
-    mc0 = "\033[30m"
-    mc1 = "\033[34m"
-    mc2 = "\033[32m"
-    mc3 = "\033[36m"
-    mc4 = "\033[31m"
-    mc5 = "\033[35m"
-    mc6 = "\033[33m"
-    mc7 = "\033[37m"
-    mc8 = "\033[90m"
-    mc9 = "\033[94m"
-    mca = "\033[92m"
-    mcb = "\033[96m"
-    mcc = "\033[91m"
-    mcd = "\033[95m"
-    mce = "\033[93m"
-    mcf = "\033[97m"
+        # mc colors
+        self.mc0 = "\033[30m"
+        self.mc1 = "\033[34m"
+        self.mc2 = "\033[32m"
+        self.mc3 = "\033[36m"
+        self.mc4 = "\033[31m"
+        self.mc5 = "\033[35m"
+        self.mc6 = "\033[33m"
+        self.mc7 = "\033[37m"
 
-    # &0 color code highlighted to be more visible on black background terminals (enableable on ccparser with config option)
-    # not using background color to highlight because it needs to be reset somehow
-    mc0highlight = "\033[90m"
+        if confvalues["eightColorMode"]:
+            self.mc8 = "\033[37m"
+            self.mc9 = "\033[34m"
+            self.mca = "\033[32m"
+            self.mcb = "\033[36m"
+            self.mcc = "\033[31m"
+            self.mcd = "\033[35m"
+            self.mce = "\033[33m"
+        else:
+            self.mc8 = "\033[90m"
+            self.mc9 = "\033[94m"
+            self.mca = "\033[92m"
+            self.mcb = "\033[96m"
+            self.mcc = "\033[91m"
+            self.mcd = "\033[95m"
+            self.mce = "\033[93m"
+        self.mcf = "\033[97m"
 
-c = colors()
+        # &0 color code highlighted to be more visible on black background terminals (enableable on ccparser with config option)
+        # not using background color to highlight because it needs to be reset somehow
+        self.mc0highlight = self.mc8
 
 def generatefilestructure():
     mkdir_p(confpath)
@@ -124,6 +138,8 @@ def generateconfig(confoption):
         conf["general"]["dynamicListFormatFallback"] = "True"
     elif confoption == "displayColors":
         conf["general"]["displayColors"] = "True"
+    elif confoption == "eightColorMode":
+        conf["general"]["eightColorMode"] = "False"
 
     confini = open(confpath + "config.ini", "w")
     conf.write(confini)
@@ -140,6 +156,7 @@ def generateallconfigs():
     generateconfig("compactLists")
     generateconfig("dynamicListFormatFallback")
     generateconfig("displayColors")
+    generateconfig("eightColorMode")
 
 def readconfig(confcategory, confoption):
     global confvalues
@@ -185,6 +202,7 @@ def readallconfigs():
     readconfig("general", "compactLists")
     readconfig("general", "dynamicListFormatFallback")
     readconfig("general", "displayColors")
+    readconfig("general", "eightColorMode")
 
 def getapi(url, verify = True):
     request = requests.get(url, verify = verify)
@@ -1952,8 +1970,10 @@ def options():
         options()
 
 def init():
+    global c
     generatefilestructure()
     readallconfigs()
+    c = colors()
 
     if confvalues["changeWindowTitle"] == True:
         setwindowtitle("cstats " + version)
