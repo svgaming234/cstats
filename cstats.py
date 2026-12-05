@@ -516,7 +516,7 @@ class RetroMC:
                 if stopevent.is_set():
                     break
             else:
-                print("\nPress " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu", end="")
+                print("\nPress " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu.")
                 break
 
     @staticmethod
