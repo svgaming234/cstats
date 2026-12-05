@@ -1952,6 +1952,8 @@ def options():
         options()
 
 def init():
+    cls()
+    asciilogo()
     generatefilestructure()
     readallconfigs()
 
@@ -1968,6 +1970,7 @@ def init():
         c.mc0highlight = c.mc0 = c.mc1 = c.mc2 = c.mc3 = c.mc4 = c.mc5 = c.mc6 = c.mc7 = c.mc8 = c.mc9 = c.mca = c.mcb = c.mcc = c.mcd = c.mce = c.mcf = ""
 
     if confvalues["checkForUpdates"] == True:
+        print("checking for updates...")
         try:
             request = requests.head("https://github.com/svgaming234/cstats/releases/latest", allow_redirects=True, timeout = 3)
             latestversion = request.url.split("/")[-1]
