@@ -1219,7 +1219,7 @@ class RetroMC:
                 shortWorldName = "FAR"
             else:
                 shortWorldName = "???"
-                print(world)
+                #print(world)
             sideMarkerSpacing = round(actualMapHeight/6)
             sideMarkers = (1, midPoint[1]-(2*sideMarkerSpacing), midPoint[1]-sideMarkerSpacing, midPoint[1], midPoint[1]+sideMarkerSpacing, midPoint[1]+(2*sideMarkerSpacing), actualMapHeight)
             #print(sideMarkers)
