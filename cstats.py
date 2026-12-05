@@ -53,36 +53,50 @@ def cls():
 
 # not using ccparser for colors everywhere for performance reasons
 class colors:
-    # cstats color scheme colors
-    reset = "\033[0m"
-    red = "\033[91m"
-    aqua = "\033[96m"
-    yellow = "\033[93m"
-    white = "\033[39m"
+    def __init__(self):
+        # cstats color scheme colors
+        self.reset = "\033[0m"
+        if confvalues["eightColorMode"]:
+            self.red = "\033[31m"
+            self.aqua = "\033[36m"
+            self.yellow = "\033[33m"
+        else:
+            self.red = "\033[91m"
+            self.aqua = "\033[96m"
+            self.yellow = "\033[93m"
+        self.white = "\033[39m"
 
-    # mc colors
-    mc0 = "\033[30m"
-    mc1 = "\033[34m"
-    mc2 = "\033[32m"
-    mc3 = "\033[36m"
-    mc4 = "\033[31m"
-    mc5 = "\033[35m"
-    mc6 = "\033[33m"
-    mc7 = "\033[37m"
-    mc8 = "\033[90m"
-    mc9 = "\033[94m"
-    mca = "\033[92m"
-    mcb = "\033[96m"
-    mcc = "\033[91m"
-    mcd = "\033[95m"
-    mce = "\033[93m"
-    mcf = "\033[97m"
+        # mc colors
+        self.mc0 = "\033[30m"
+        self.mc1 = "\033[34m"
+        self.mc2 = "\033[32m"
+        self.mc3 = "\033[36m"
+        self.mc4 = "\033[31m"
+        self.mc5 = "\033[35m"
+        self.mc6 = "\033[33m"
+        self.mc7 = "\033[37m"
 
-    # &0 color code highlighted to be more visible on black background terminals (enableable on ccparser with config option)
-    # not using background color to highlight because it needs to be reset somehow
-    mc0highlight = "\033[90m"
+        if confvalues["eightColorMode"]:
+            self.mc8 = "\033[37m"
+            self.mc9 = "\033[34m"
+            self.mca = "\033[32m"
+            self.mcb = "\033[36m"
+            self.mcc = "\033[31m"
+            self.mcd = "\033[35m"
+            self.mce = "\033[33m"
+        else:
+            self.mc8 = "\033[90m"
+            self.mc9 = "\033[94m"
+            self.mca = "\033[92m"
+            self.mcb = "\033[96m"
+            self.mcc = "\033[91m"
+            self.mcd = "\033[95m"
+            self.mce = "\033[93m"
+        self.mcf = "\033[97m"
 
-c = colors()
+        # &0 color code highlighted to be more visible on black background terminals (enableable on ccparser with config option)
+        # not using background color to highlight because it needs to be reset somehow
+        self.mc0highlight = self.mc8
 
 def generatefilestructure():
     mkdir_p(confpath)
@@ -110,6 +124,8 @@ def generateconfig(confoption):
         conf["general"]["changeWindowTitle"] = "True"
     elif confoption == "enableLegacyTrackerAutoRefresh":
         conf["general"]["enableLegacyTrackerAutoRefresh"] = "True"
+    elif confoption == "enableChatAutoRefresh":
+        conf["general"]["enableChatAutoRefresh"] = "True"
     elif confoption == "highlightBlackColorCodes":
         conf["general"]["highlightBlackColorCodes"] = "False"
     elif confoption == "defaultSubMenu":
@@ -124,6 +140,8 @@ def generateconfig(confoption):
         conf["general"]["dynamicListFormatFallback"] = "True"
     elif confoption == "displayColors":
         conf["general"]["displayColors"] = "True"
+    elif confoption == "eightColorMode":
+        conf["general"]["eightColorMode"] = "False"
 
     confini = open(confpath + "config.ini", "w")
     conf.write(confini)
@@ -133,6 +151,7 @@ def generateallconfigs():
     generateconfig("checkForUpdates")
     generateconfig("changeWindowTitle")
     generateconfig("enableLegacyTrackerAutoRefresh")
+    generateconfig("enableChatAutoRefresh")
     generateconfig("highlightBlackColorCodes")
     generateconfig("defaultSubMenu")
     generateconfig("showLocationMaps")
@@ -140,6 +159,7 @@ def generateallconfigs():
     generateconfig("compactLists")
     generateconfig("dynamicListFormatFallback")
     generateconfig("displayColors")
+    generateconfig("eightColorMode")
 
 def readconfig(confcategory, confoption):
     global confvalues
@@ -178,6 +198,7 @@ def readallconfigs():
     readconfig("general", "checkForUpdates")
     readconfig("general", "changeWindowTitle")
     readconfig("general", "enableLegacyTrackerAutoRefresh")
+    readconfig("general", "enableChatAutoRefresh")
     readconfig("general", "highlightBlackColorCodes")
     readconfig("general", "defaultSubMenu")
     readconfig("general", "showCharts")
@@ -185,6 +206,7 @@ def readallconfigs():
     readconfig("general", "compactLists")
     readconfig("general", "dynamicListFormatFallback")
     readconfig("general", "displayColors")
+    readconfig("general", "eightColorMode")
 
 def getapi(url, verify = True):
     request = requests.get(url, verify = verify)
@@ -429,7 +451,10 @@ def randomquote():
         "\"anyone wanna place a hit on someone\" - bb771",
         "\"isle\" - tronitas46",
         "\"No encontrado ;)\" - The RetroMC API",
-        "\"boss makes a dollar, I make a dime. This is why I play rmc on company time\" - 0pyr"
+        "\"boss makes a dollar, I make a dime. This is why I play rmc on company time\" - 0pyr",
+        "\"wtf is audioprocessingobject\" - SvGaming234",
+        "\"wdym other updates are in progress\" - SvGaming234",
+        "\"just try catch every single thing in playerstats at this point\" - Pilzhut5"
     ]
 
     print(c.yellow + splashes[random.randint(0, len(splashes) - 1)] + c.reset)
@@ -470,30 +495,60 @@ class RetroMC:
         rmc.menu()
 
     @staticmethod
-    def chat():
-        request, status = getapi("https://api.retromc.org/api/v1/server/chat")
-
+    def chatthread(stopevent):
+        printedMessages = []
         print("Displaying recently sent messages. (does " + c.aqua + "NOT" + c.reset + " display Discord messages)\n")
+        if confvalues["enableChatAutoRefresh"]:
+            print("Press " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu.\n")
+        while True:
+            request, status = getapi("https://api.retromc.org/api/v1/server/chat")
 
-        for i in range(0, len(request["messages"])): 
-            listfmt = "{display}: {message}"
-            # remove Â from display names because the api puts them there for no reason
-            displayname = removeweirda(request["messages"][i]["display_name"])
+            if stopevent.is_set():
+                break
 
-            if request["messages"][i]["channel"] == "global":
-                print(listfmt.format(
-                    display = ccparser(displayname), 
-                    message = ccparser(request["messages"][i]["message"])
-                ))
-            # system seems to be used for join/leave messages
-            elif request["messages"][i]["channel"] == "system":
-                print(ccparser(request["messages"][i]["message"]))
-            # didnt see any other types while testing, this should make it clear if there is anything else
+            for i in range(0, len(request["messages"])):
+                if request["messages"][i] not in printedMessages:
+                    printedMessages.append(request["messages"][i])
+                    listfmt = "{display}: {message}"
+                    # remove Â from display names because the api puts them there for no reason
+                    displayname = removeweirda(request["messages"][i]["display_name"])
+
+                    if request["messages"][i]["channel"] == "global":
+                        print(listfmt.format(
+                            display = ccparser(displayname),
+                            message = ccparser(request["messages"][i]["message"])
+                        ))
+                    # system seems to be used for join/leave messages
+                    elif request["messages"][i]["channel"] == "system":
+                        print(ccparser(request["messages"][i]["message"]))
+                    # didnt see any other types while testing, this should make it clear if there is anything else
+                    else:
+                        print(c.red + "[UNKNOWN MESSAGE TYPE] " + c.reset + ccparser(request["messages"][i]["message"]))
+
+            if stopevent.is_set():
+                break
+            # This is for cleaning up the list to prevent the RAM from filling over time
+            for msg in request["messages"]:
+                if msg not in printedMessages:
+                    printedMessages.pop(0)
+
+            if confvalues["enableChatAutoRefresh"]:
+                time.sleep(2)
+                if stopevent.is_set():
+                    break
             else:
-                print(c.red + "[UNKNOWN MESSAGE TYPE] " + c.reset + ccparser(request["messages"][i]["message"]))
+                print("\nPress " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu.")
+                break
 
+    @staticmethod
+    def chat():
+        stopevent = threading.Event()
+        initthread = threading.Thread(target=rmc.chatthread, args=(stopevent,))
+        initthread.start()
+        #initthread.join()
 
-        entertocontinue()
+        input()
+        stopevent.set()
         rmc.menu()
 
     @staticmethod
@@ -1948,8 +2003,10 @@ def options():
         options()
 
 def init():
+    global c
     generatefilestructure()
     readallconfigs()
+    c = colors()
 
     if confvalues["changeWindowTitle"] == True:
         setwindowtitle("cstats " + version)
