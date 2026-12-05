@@ -499,7 +499,7 @@ class RetroMC:
         printedMessages = []
         print("Displaying recently sent messages. (does " + c.aqua + "NOT" + c.reset + " display Discord messages)\n")
         if confvalues["enableChatAutoRefresh"]:
-            print("Press " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu\n")
+            print("Press " + c.aqua + "ENTER" + c.reset + " to return to the RetroMC menu.\n")
         while True:
             request, status = getapi("https://api.retromc.org/api/v1/server/chat")
 
