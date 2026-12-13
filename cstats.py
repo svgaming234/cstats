@@ -1424,8 +1424,8 @@ class RetroMC:
         activityScaleParts.append(0)
         # Chart
         chartWidth = getTerminalWidth()
-        OverallSpace = chartWidth-(len(str(maxMoneyForChart))+len(str(maxActivityForChart))+7)
-        printableWeekAmount = OverallSpace // 9
+        OverallSpace = chartWidth-(len(str(maxMoneyForChart))+7)
+        printableWeekAmount = (OverallSpace+5)//10
         weeksToPrint = sortedWeeks[1:]
         while len(weeksToPrint) > printableWeekAmount:
             weeksToPrint.pop()
@@ -1482,11 +1482,11 @@ class RetroMC:
                     midPart += char
             print(firstPart + midPart + lastPart)
         firstPart = "\u2551 " + " "*(len(str(maxMoneyForChart))+2)
-        midPartKinda = ""
+        midPartKinda = weeksToPrint[0][2:].replace("-", "")
         lastPart = "\u2551"
-        for week in weeksToPrint:
-            midPartKinda += week[2:].replace("-", "")
+        for week in weeksToPrint[1:]:
             midPartKinda += " "*5
+            midPartKinda += week[2:].replace("-", "")
         print(firstPart + f'{midPartKinda:{chartWidth-len(str(maxMoneyForChart))-5}}' + lastPart)
         print(c.aqua + "\u255a" + c.reset + "\u2550"*(chartWidth-2) + c.aqua + "\u255d" + c.reset)
 
