@@ -1,0 +1,63 @@
+.TH CSTATS 1 "2026-12-13" "cstats"
+.SH NAME
+cstats \- an unofficial command line based statistics program for RetroMC and BetaMC
+.SH SYNOPSIS
+.B cstats
+.RI [ OPTIONS ]
+.SH DESCRIPTION
+.B cstats
+is an unofficial command line based  program to view statistics for the legacy Minecraft servers RetroMC and BetaMC.
+It uses both official and unofficial APIs from these servers, and provides the output in a human readable format.
+In some cases, tables, treeviews, charts and maps are used to give the user a better overview about the statistics.
+
+.SH OPTIONS
+.TP
+.BR 1 ", " retromc
+Starts with submenu for the RetroMC server.
+.TP
+.BR 2 ", " betamc
+Starts with submenu for the BetaMC server.
+.TP
+.BR 3 ", " serverping
+Starts the server ping tool which can be used to check if a server is online.
+.TP
+.BR 4 ", " legacytracker
+Loads and shows information about all the servers tracked on <https://servers.legacyminecraft.com>.
+.TP
+.BR 8 ", " options
+Opens the options menu
+.TP
+.BR 9 ", " about
+Opens the about menu.
+.TP
+.BR 0 ", " exit
+Clears the terminal and exits.
+
+.SH FILES
+.TP
+.B ~/.config/config.ini
+The main configuration file for cstats. Read more about its content in cstats(5).
+.TP
+.B ~/.config/uuidusernamecache
+A cache file for storing Minecraft UUIDs and usernames, so cstats doesn't have to call the Mojang API all the time.
+All lines with uneven line numbers store user names and are followed by lines with even line numbers, used to store UUIDs.
+When a UUID cannot be resolved, it is stored in both lines.
+This cache can be updated using the UUID Username Cache Updater, located in the options menu.
+.TP
+.B ~/.config/capes
+A folder used to store BetaEvolutions capes from players, after requesting them using RetroMC -> capes.
+Capes in general are available to RetroMC players with the Mystic rank or above. See <https://www.retromc.org/guides/set-your-cape> for more information.
+
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Used to determine the configuration directory of the current user.
+.TP
+.B HOME
+Used if XDG_CONFIG_HOME is unavailable.
+
+.SH REPORTING BUGS
+This program is still a work in progress, report issues to SvGaming or open an issue at <https://github.com/svgaming234/cstats/issues/new>.
+
+.SH SEE ALSO
+.BR cstats-config (5)
