@@ -758,14 +758,29 @@ class RetroMC:
         print("Current activity week: " + request2["activity"]["currentWeek"])
         print("Total activity score this week: " + str(round(request2["activity"]["currentWeekScore"], 2)))
 
-        print("\nHistorical activity and payouts (currently only showing last 10 weeks):\n\nOutput format:")
-        print("Activity week | Activity score | Activity payout\n")
+        print("\nHistorical activity and payouts (currently only showing last 10 weeks):\n\n")
 
         # >1 because current week counts, while having no payment data
         if len(request2["activity"]["weeks"]) > 1:
             sortedweeks = sorted(request2["activity"]["weeks"], reverse=True)
 
-            listfmt = "{week} | {score} | ${payout}"
+            maxScoreLength = 8
+            maxPayoutLength = 6
+            for week in sortedweeks:
+                weekscore = str(round(request2["activity"]["weeks"][week], 2)) if week in sortedweeks else " -- "
+                weekpayout = str(round(request2["payments"]["weeks"][week], 2)) if week in request2["payments"]["weeks"] else " --"
+                if len(weekscore) > maxScoreLength:
+                    maxScoreLength = len(weekscore)
+                if len(weekpayout) > maxPayoutLength:
+                    maxPayoutLength = len(weekpayout)
+            overallWidth = maxScoreLength+maxPayoutLength+15
+
+            if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
+                print("Output format:\nActivity week | Activity score | Activity payout\n")
+                listfmt = "{week} | {score} | ${payout}"
+            else:
+                print(f'{"WEEK":^8} | {"ACTIVITY":^{maxScoreLength}} | {"PAYOUT":^{maxPayoutLength}}')
+                listfmt = "{week:8} | {score:{maxScoreLength}} | ${payout:{maxPayoutLength}}"
 
             weekstoshowlen = len(sortedweeks)
             # limit shown size to 10 weeks for now (counting starts at 1 for the iteration)
@@ -776,7 +791,9 @@ class RetroMC:
                 print(listfmt.format(
                     week = sortedweeks[i],
                     score = str(round(request2["activity"]["weeks"][sortedweeks[i]], 2)) if week in request2["activity"]["weeks"] else " -- ",
-                    payout = str(round(request2["payments"]["weeks"][sortedweeks[i]], 2)) if week in request2["payments"]["weeks"] else " --"
+                    payout = str(round(request2["payments"]["weeks"][sortedweeks[i]], 2)) if week in request2["payments"]["weeks"] else " --",
+                    maxScoreLength = maxScoreLength,
+                    maxPayoutLength = maxPayoutLength
                     ))
             if confvalues["showCharts"] == True:
                 print("\nPayout chart:")
