@@ -142,6 +142,10 @@ def generateconfig(confoption):
         conf["general"]["displayColors"] = "True"
     elif confoption == "eightColorMode":
         conf["general"]["eightColorMode"] = "False"
+    elif confoption == "nationlistTreeMode":
+        conf["general"]["nationlistTreeMode"] = "False"
+    elif confoption == "showPlayersInNationTree":
+        conf["general"]["showPlayersInNationTree"] = "False"
     elif confoption == "countryFlags":
         conf["general"]["countryFlags"] = "False"
 
@@ -162,6 +166,8 @@ def generateallconfigs():
     generateconfig("dynamicListFormatFallback")
     generateconfig("displayColors")
     generateconfig("eightColorMode")
+    generateconfig("nationlistTreeMode")
+    generateconfig("showPlayersInNationTree")
     generateconfig("countryFlags")
 
 def readconfig(confcategory, confoption):
@@ -210,6 +216,8 @@ def readallconfigs():
     readconfig("general", "dynamicListFormatFallback")
     readconfig("general", "displayColors")
     readconfig("general", "eightColorMode")
+    readconfig("general", "nationlistTreeMode")
+    readconfig("general", "showPlayersInNationTree")
     readconfig("general", "countryFlags")
 
 def getapi(url, verify = True):
@@ -667,34 +675,78 @@ class RetroMC:
     @staticmethod
     def nationlist():
         request, status = getapi("https://api.retromc.org/api/v1/nation/getNationList")
-        print("Displaying list of " + c.aqua + "all" + c.reset + " RetroMC nations.\n")
         totalcount = len(request["nations"])
-        nameColonWidth = 11
-        villageCountWidth = 14
-        for nation in request["nations"]:
-            if len(nation["name"]) > nameColonWidth:
-                nameColonWidth = len(nation["name"])
-            if len(str(nation["villages"])) > villageCountWidth:
-                villageCountWidth = len(str(nation["villages"]))
-        overallWidth = nameColonWidth + villageCountWidth + 81
-        if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
-            print("\nOutput format: Nation name | Nation owner | Total villages | Nation UUID\n")
-            for i in range(totalcount):
-                print(f'{request["nations"][i]["name"]} | {uuidtousername(request["nations"][i]["owner"])} | {request["nations"][i]["villages"]} | {request["nations"][i]["uuid"]}')
+        if confvalues["nationlistTreeMode"]:
+            print("Displaying tree of " + c.aqua + "all" + c.reset + " RetroMC nations.\n\n.")
+            for nation in request["nations"]:
+                request2, status2 = getapi("https://api.retromc.org/api/v1/nation/getNation?uuid=" + nation["uuid"])
+                if nation == request["nations"][-1:][0]:
+                    print("\u2514\u2500\u2500 "+nation["name"])
+                    f = " "
+                else:
+                    print("\u251c\u2500\u2500 "+nation["name"])
+                    f = "\u2502"
+                if nation["villages"] > 0:
+                    for village in request2["villages"]:
+                        if village == request2["villages"][-1:][0]:
+                            print(f"{f}   \u2514\u2500\u2500 "+village["name"])
+                            fi = " "
+                        else:
+                            print(f"{f}   \u251c\u2500\u2500 "+village["name"])
+                            fi = "\u2502"
+                        if confvalues["showPlayersInNationTree"]:
+                            request3, status3 = getapi("https://api.retromc.org/api/v1/village/getVillage?uuid=" + village["uuid"])
+                            owner = request3["owner"]
+                            assistants = []
+                            members = []
+                            for assistant in request3["assistants"]:
+                                if assistant != owner:
+                                    assistants.append(assistant)
+                            for member in request3["members"]:
+                                if member not in assistants and member != owner:
+                                    members.append(member)
+                            if len(assistants) == 0 and len(members) == 0:
+                                print(f"{f}   {fi}   \u2514\u2500\u2500 " + uuidtousername(owner))
+                            else:
+                                print(f"{f}   {fi}   \u251c\u2500\u2500 " + uuidtousername(owner))
+                            for assistant in assistants:
+                                if assistant == assistants[-1:][0] and len(members) == 0:
+                                    print(f"{f}   {fi}   \u2514\u2500\u2500 " + uuidtousername(assistant))
+                                else:
+                                    print(f"{f}   {fi}   \u251c\u2500\u2500 " + uuidtousername(assistant))
+                            for member in members:
+                                if member == members[-1:][0]:
+                                    print(f"{f}   {fi}   \u2514\u2500\u2500 " + uuidtousername(member))
+                                else:
+                                    print(f"{f}   {fi}   \u251c\u2500\u2500 " + uuidtousername(member))
         else:
-            listfmt = "{name:{nameColonWidth}} | {owner:36} | {villages:{villageCountWidth}} | {nationuuid}"
+            print("Displaying list of " + c.aqua + "all" + c.reset + " RetroMC nations.\n")
+            nameColonWidth = 11
+            villageCountWidth = 14
+            for nation in request["nations"]:
+                if len(nation["name"]) > nameColonWidth:
+                    nameColonWidth = len(nation["name"])
+                if len(str(nation["villages"])) > villageCountWidth:
+                    villageCountWidth = len(str(nation["villages"]))
+            overallWidth = nameColonWidth + villageCountWidth + 81
+            if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
+                print("\nOutput format: Nation name | Nation owner | Total villages | Nation UUID\n")
+                for i in range(totalcount):
+                    print(f'{request["nations"][i]["name"]} | {uuidtousername(request["nations"][i]["owner"])} | {request["nations"][i]["villages"]} | {request["nations"][i]["uuid"]}')
+            else:
+                listfmt = "{name:{nameColonWidth}} | {owner:36} | {villages:{villageCountWidth}} | {nationuuid}"
 
-            print(f'{"NATION NAME":^{nameColonWidth}} | {"NATION OWNER":^36} | {"TOTAL VILLAGES":^{villageCountWidth}} | {"NATION UUID":^36}')
+                print(f'{"NATION NAME":^{nameColonWidth}} | {"NATION OWNER":^36} | {"TOTAL VILLAGES":^{villageCountWidth}} | {"NATION UUID":^36}')
 
-            for i in range(0, totalcount): 
-                print(listfmt.format(
-                    name = request["nations"][i]["name"], 
-                    owner = uuidtousername(request["nations"][i]["owner"]),
-                    villages = request["nations"][i]["villages"], 
-                    nationuuid = request["nations"][i]["uuid"],
-                    nameColonWidth = nameColonWidth,
-                    villageCountWidth = villageCountWidth
-                ))
+                for i in range(0, totalcount):
+                    print(listfmt.format(
+                        name = request["nations"][i]["name"],
+                        owner = uuidtousername(request["nations"][i]["owner"]),
+                        villages = request["nations"][i]["villages"],
+                        nationuuid = request["nations"][i]["uuid"],
+                        nameColonWidth = nameColonWidth,
+                        villageCountWidth = villageCountWidth
+                    ))
 
         print("\nTotal nation count: " + str(totalcount))
 
