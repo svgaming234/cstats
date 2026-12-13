@@ -1,0 +1,72 @@
+.TH CSTATS 1 "2026-11-21" "cstats"
+.SH NAME
+config.ini \- the configuration file for cstats.
+.SH SYNOPSIS
+.I ~/.config/cstats/config.ini
+
+.SH DESCRIPTION
+.B config.ini
+contains all the configuration settings for
+.BR cstats (1).
+
+It consists or key-value pairs, currently all within the "general" section.
+
+.SH SYNTAX
+The general syntax follows the INI syntax and uses True and False for booleans.
+
+.SH OPTIONS
+.TP
+.B checkForUpdates
+If enabled, cstats uses the GitHub release page to check for updates on startup. It times out after 3 seconds.
+Defaults to True.
+.TP
+.B changeWindowTitle
+This setting controls whether cstats changes the window title of the console.
+Defaults to True.
+.TP
+.B enableLegacyTrackerAutoRefresh
+When enabled, legacytracker (option 4 in the main menu) will refresh automatically.
+Defaults to True
+.TP
+.B highlightBlackColorCodes
+Makes cstats use dark grey for black colors, to make text using that color more visible on dark backgrounds.
+Defaults to False.
+.TP
+.B defaultSubMenu
+Changes the default submenu that cstats shows after startup. Accepts digits 0-4, 8, 9.
+Defaults to None.
+.TP
+.B showCharts
+Enables charts for RetroMC leaderboards and nation activity payouts. The charts use box-drawing and block characters.
+Defaults to True.
+.TP
+.B showLocationMaps
+Enabled location maps for RetroMC, which show a specific position on the map relative to the spawn point.
+Location maps are used in villagedetails and playerstats.
+Defaults to True.
+.TP
+.B compactLists
+Forces compact lists always being used, which means that spacing and headers in table-like lists will be disabled.
+This is the original format before the "formatting improvement" changes in cstats.
+Affected are RetroMC villagelist, nationlist, nationdetails and countries.
+Defaults to False.
+.TP
+.B dynamicListFormatFallback
+Uses compact lists automatically when there's not enough space for the improved format.
+Defaults to True.
+.TP
+.B displayColors
+Toggle to enable/disable all colors in cstats. This can be useful for IDEs or terminals that don't support color codes.
+Defaults to False.
+.TP
+.B enableChatAutoRefresh
+Enables automatic refreshing of the RetroMC chat viewer every 2 seconds.
+Useful for keeping track of what happens in-game. Old messages won't be cleared.
+Defaults to True.
+.TP
+.B eightColorMode
+Remaps all color codes to use only 8 base colors for terminals that don't support more than eight colors, like on Solaris and DragonFlyBSD.
+Defaults to False.
+
+.SH SEE ALSO
+.BR cstats (1)
