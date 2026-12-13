@@ -33,7 +33,7 @@ Makes cstats use dark grey for black colors, to make text using that color more 
 Defaults to False.
 .TP
 .B defaultSubMenu
-Changes the default submenu that cstats shows after startup. Accepts digits 0-4, 8, 9.
+Changes the default submenu that cstats shows after startup. Accepts digits 0-4, 8, 9, as well as the option names.
 Defaults to None.
 .TP
 .B showCharts
@@ -66,6 +66,24 @@ Defaults to True.
 .TP
 .B eightColorMode
 Remaps all color codes to use only 8 base colors for terminals that don't support more than eight colors, like on Solaris and DragonFlyBSD.
+Defaults to False.
+.TP
+.B cliConfigEditing
+Enables the use of command line text editors within the cstats window for editing the configuration file.
+On non macOS UNIX like systems, it checks for editors in this order:
+.BR $EDITOR ", " editor ", " nano ", " emacs ", " vim ", " vi ", " ed
+Defaults to False.
+.TP
+.B countryFlags
+Makes cstats use unicode country flags in RetroMC countries and playerstats. Not supported by many terminals.
+Defaults to False.
+.TP
+.B nationlistTreeMode
+Changes the output from RetroMC countries to a tree view, showing all nations and their villages.
+Defaults to False.
+.TP
+.B showPlayersInNationTree
+Also shows players in the aforementioned tree view. Can be pretty slow due and can also cause problems due to Mojang API rate limiting.
 Defaults to False.
 
 .SH SEE ALSO
