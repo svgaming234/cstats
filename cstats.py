@@ -146,6 +146,8 @@ def generateconfig(confoption):
         conf["general"]["nationlistTreeMode"] = "False"
     elif confoption == "showPlayersInNationTree":
         conf["general"]["showPlayersInNationTree"] = "False"
+    elif confoption == "countryFlags":
+        conf["general"]["countryFlags"] = "False"
 
     confini = open(confpath + "config.ini", "w")
     conf.write(confini)
@@ -166,6 +168,7 @@ def generateallconfigs():
     generateconfig("eightColorMode")
     generateconfig("nationlistTreeMode")
     generateconfig("showPlayersInNationTree")
+    generateconfig("countryFlags")
 
 def readconfig(confcategory, confoption):
     global confvalues
@@ -215,6 +218,7 @@ def readallconfigs():
     readconfig("general", "eightColorMode")
     readconfig("general", "nationlistTreeMode")
     readconfig("general", "showPlayersInNationTree")
+    readconfig("general", "countryFlags")
 
 def getapi(url, verify = True):
     request = requests.get(url, verify = verify)
@@ -386,6 +390,12 @@ def camelCaseToNormal(TheString):
         else:
             output += char
     return output
+
+def getCountryFlag(code):
+    indicatorList = []
+    for char in code:
+        indicatorList.append(chr(127397+ord(char)))
+    return "".join(indicatorList)
 
 def getTerminalWidth():
     if platform.system() == "Windows":
@@ -810,14 +820,29 @@ class RetroMC:
         print("Current activity week: " + request2["activity"]["currentWeek"])
         print("Total activity score this week: " + str(round(request2["activity"]["currentWeekScore"], 2)))
 
-        print("\nHistorical activity and payouts (currently only showing last 10 weeks):\n\nOutput format:")
-        print("Activity week | Activity score | Activity payout\n")
+        print("\nHistorical activity and payouts (currently only showing last 10 weeks):\n\n")
 
         # >1 because current week counts, while having no payment data
         if len(request2["activity"]["weeks"]) > 1:
             sortedweeks = sorted(request2["activity"]["weeks"], reverse=True)
 
-            listfmt = "{week} | {score} | ${payout}"
+            maxScoreLength = 8
+            maxPayoutLength = 6
+            for week in sortedweeks:
+                weekscore = str(round(request2["activity"]["weeks"][week], 2)) if week in sortedweeks else " -- "
+                weekpayout = str(round(request2["payments"]["weeks"][week], 2)) if week in request2["payments"]["weeks"] else " --"
+                if len(weekscore) > maxScoreLength:
+                    maxScoreLength = len(weekscore)
+                if len(weekpayout) > maxPayoutLength:
+                    maxPayoutLength = len(weekpayout)
+            overallWidth = maxScoreLength+maxPayoutLength+15
+
+            if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
+                print("Output format:\nActivity week | Activity score | Activity payout\n")
+                listfmt = "{week} | {score} | ${payout}"
+            else:
+                print(f'{"WEEK":^8} | {"ACTIVITY":^{maxScoreLength}} | {"PAYOUT":^{maxPayoutLength}}')
+                listfmt = "{week:8} | {score:{maxScoreLength}} | ${payout:{maxPayoutLength}}"
 
             weekstoshowlen = len(sortedweeks)
             # limit shown size to 10 weeks for now (counting starts at 1 for the iteration)
@@ -828,7 +853,9 @@ class RetroMC:
                 print(listfmt.format(
                     week = sortedweeks[i],
                     score = str(round(request2["activity"]["weeks"][sortedweeks[i]], 2)) if week in request2["activity"]["weeks"] else " -- ",
-                    payout = str(round(request2["payments"]["weeks"][sortedweeks[i]], 2)) if week in request2["payments"]["weeks"] else " --"
+                    payout = str(round(request2["payments"]["weeks"][sortedweeks[i]], 2)) if week in request2["payments"]["weeks"] else " --",
+                    maxScoreLength = maxScoreLength,
+                    maxPayoutLength = maxPayoutLength
                     ))
             if confvalues["showCharts"] == True:
                 print("\nPayout chart:")
@@ -867,7 +894,10 @@ class RetroMC:
             for i in range(countryCount):
                 print(i+1, end="")
                 for stat in ("country", "players", "activePlayers", "playTime", "metersTraveled", "economy", "activeEconomy", "blocksPlaced", "blocksDestroyed", "creaturesKilled", "playersKilled", "playerDeaths"):
-                    print(" | " + str(request["data"][i][stat]), end="")
+                    if stat == "country" and confvalues["countryFlags"]:
+                        print(" | " + getCountryFlag(request["data"][i][stat]) + request["data"][i][stat], end="")
+                    else:
+                        print(" | " + str(request["data"][i][stat]), end="")
                 print()
         else:
 
@@ -897,7 +927,10 @@ class RetroMC:
                             data = str(rawdata)
                         else:
                             data = f"{rawdata:.2f}"
-                    print(f" | {data:{widths[translator.get(index)]}}", end="")
+                    if stat == "country" and confvalues["countryFlags"]:
+                        print(f" | {getCountryFlag(data)+data:{widths[translator.get(index)]}}", end="")
+                    else:
+                        print(f" | {data:{widths[translator.get(index)]}}", end="")
                 print()
         print(f"\nTotal country count: {countryCount}\n")
 
@@ -976,8 +1009,15 @@ class RetroMC:
         print("Balance: $" + str(round(printifexistsinlist(request5, "money"), 2)))
 
         print("\nOnline: " + str(request["online"]))
-        
-        print("GeoIP country code (can be inaccurate): " + str(printifexistsinlist(request5, "country", "Missing data :(")))
+
+        if confvalues["countryFlags"]:
+            print("GeoIP country code (can be inaccurate): ", end="")
+            try:
+                print(getCountryFlag(request5["country"]) + request5["country"])
+            except:
+                print("Missing data :(")
+        else:
+            print("GeoIP country code (can be inaccurate): " + str(printifexistsinlist(request5, "country", "Missing data :(")))
 
         print("\nPlaytime: " + str(round(request5["playTime"] / 60 / 60, 2)) + " hours")
         print("First join: " + unixtimetotime(request5["firstJoin"]))
@@ -1476,8 +1516,8 @@ class RetroMC:
         activityScaleParts.append(0)
         # Chart
         chartWidth = getTerminalWidth()
-        OverallSpace = chartWidth-(len(str(maxMoneyForChart))+len(str(maxActivityForChart))+7)
-        printableWeekAmount = OverallSpace // 9
+        OverallSpace = chartWidth-(len(str(maxMoneyForChart))+7)
+        printableWeekAmount = (OverallSpace+5)//10
         weeksToPrint = sortedWeeks[1:]
         while len(weeksToPrint) > printableWeekAmount:
             weeksToPrint.pop()
@@ -1534,11 +1574,11 @@ class RetroMC:
                     midPart += char
             print(firstPart + midPart + lastPart)
         firstPart = "\u2551 " + " "*(len(str(maxMoneyForChart))+2)
-        midPartKinda = ""
+        midPartKinda = weeksToPrint[0][2:].replace("-", "")
         lastPart = "\u2551"
-        for week in weeksToPrint:
-            midPartKinda += week[2:].replace("-", "")
+        for week in weeksToPrint[1:]:
             midPartKinda += " "*5
+            midPartKinda += week[2:].replace("-", "")
         print(firstPart + f'{midPartKinda:{chartWidth-len(str(maxMoneyForChart))-5}}' + lastPart)
         print(c.aqua + "\u255a" + c.reset + "\u2550"*(chartWidth-2) + c.aqua + "\u255d" + c.reset)
 
