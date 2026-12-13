@@ -1424,8 +1424,8 @@ class RetroMC:
         activityScaleParts.append(0)
         # Chart
         chartWidth = getTerminalWidth()
-        OverallSpace = chartWidth-(len(str(maxMoneyForChart))+len(str(maxActivityForChart))+7)
-        printableWeekAmount = OverallSpace // 9
+        OverallSpace = chartWidth-(len(str(maxMoneyForChart))+7)
+        printableWeekAmount = OverallSpace // 10
         weeksToPrint = sortedWeeks[1:]
         while len(weeksToPrint) > printableWeekAmount:
             weeksToPrint.pop()
