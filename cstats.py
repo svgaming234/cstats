@@ -142,6 +142,8 @@ def generateconfig(confoption):
         conf["general"]["displayColors"] = "True"
     elif confoption == "eightColorMode":
         conf["general"]["eightColorMode"] = "False"
+    elif confoption == "cliConfigEditing":
+        conf["general"]["cliConfigEditing"] = "False"
     elif confoption == "nationlistTreeMode":
         conf["general"]["nationlistTreeMode"] = "False"
     elif confoption == "showPlayersInNationTree":
@@ -166,6 +168,7 @@ def generateallconfigs():
     generateconfig("dynamicListFormatFallback")
     generateconfig("displayColors")
     generateconfig("eightColorMode")
+    generateconfig("cliConfigEditing")
     generateconfig("nationlistTreeMode")
     generateconfig("showPlayersInNationTree")
     generateconfig("countryFlags")
@@ -216,6 +219,7 @@ def readallconfigs():
     readconfig("general", "dynamicListFormatFallback")
     readconfig("general", "displayColors")
     readconfig("general", "eightColorMode")
+    readconfig("general", "cliConfigEditing")
     readconfig("general", "nationlistTreeMode")
     readconfig("general", "showPlayersInNationTree")
     readconfig("general", "countryFlags")
@@ -2035,14 +2039,39 @@ def showconfigpath():
     print("You will be returned to the previous menu if you choose to open the file in a text editor automatically.\n")
     
     cmdline = None
-    if platform.system() == "Windows":
-        if shutil.which("notepad"):
-            cmdline = ["notepad"]
-    elif platform.system() == "Darwin":
-        if shutil.which("open"):
-            cmdline = ["open", "-t"]
+    if confvalues["cliConfigEditing"]:
+        if platform.system() == "Windows":
+            if shutil.which("edit"):
+                cmdline = ["edit"]
+            elif shutil.which("notepad"):
+                cmdline = ["notepad"]
+        elif platform.system() == "Darwin":
+            if shutil.which("nano"):
+                cmdline = ["nano"]
+            elif shutil.which("emacs"):
+                cmdline = ["emacs"]
+            elif shutil.which("vi"):
+                cmdline = ["vi"]
+            elif shutil.which("open"):
+                cmdline = ["open", "-t"]
+        else:
+            if os.getenv("EDITOR"):
+                cmdline = [os.getenv("EDITOR")]
+            else:
+                for editor in (["editor"], ["nano"], ["emacs"], ["vim"], ["vi"], ["busybox", "vi"], ["ed"]):
+                    if shutil.which(editor[0]):
+                        cmdline = editor
+                        break
+            if cmdline == None and shutil.which("xdg-open"):
+                cmdline = ["xdg-open"]
     else:
-        if shutil.which("xdg-open"):
+        if platform.system() == "Windows":
+            if shutil.which("notepad"):
+                cmdline = ["notepad"]
+        elif platform.system() == "Darwin":
+            if shutil.which("open"):
+                cmdline = ["open", "-t"]
+        elif shutil.which("xdg-open"):
             cmdline = ["xdg-open"]
 
     if cmdline != None:
@@ -2053,10 +2082,11 @@ def showconfigpath():
 
         if choice == "1" or choice.startswith("open"):
             cmdline.append(Path(confpath) / "config.ini")
-            subprocess.Popen(cmdline, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            return
-        else:
-            return
+            if confvalues["cliConfigEditing"]:
+                subprocess.run(cmdline)
+            else:
+                subprocess.Popen(cmdline, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
     else:
         entertocontinue()
 
