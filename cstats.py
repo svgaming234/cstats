@@ -142,6 +142,8 @@ def generateconfig(confoption):
         conf["general"]["displayColors"] = "True"
     elif confoption == "eightColorMode":
         conf["general"]["eightColorMode"] = "False"
+    elif confoption == "countryFlags":
+        conf["general"]["countryFlags"] = "False"
 
     confini = open(confpath + "config.ini", "w")
     conf.write(confini)
@@ -160,6 +162,7 @@ def generateallconfigs():
     generateconfig("dynamicListFormatFallback")
     generateconfig("displayColors")
     generateconfig("eightColorMode")
+    generateconfig("countryFlags")
 
 def readconfig(confcategory, confoption):
     global confvalues
@@ -207,6 +210,7 @@ def readallconfigs():
     readconfig("general", "dynamicListFormatFallback")
     readconfig("general", "displayColors")
     readconfig("general", "eightColorMode")
+    readconfig("general", "countryFlags")
 
 def getapi(url, verify = True):
     request = requests.get(url, verify = verify)
@@ -378,6 +382,12 @@ def camelCaseToNormal(TheString):
         else:
             output += char
     return output
+
+def getCountryFlag(code):
+    indicatorList = []
+    for char in code:
+        indicatorList.append(chr(127397+ord(char)))
+    return "".join(indicatorList)
 
 def getTerminalWidth():
     if platform.system() == "Windows":
@@ -815,7 +825,10 @@ class RetroMC:
             for i in range(countryCount):
                 print(i+1, end="")
                 for stat in ("country", "players", "activePlayers", "playTime", "metersTraveled", "economy", "activeEconomy", "blocksPlaced", "blocksDestroyed", "creaturesKilled", "playersKilled", "playerDeaths"):
-                    print(" | " + str(request["data"][i][stat]), end="")
+                    if stat == "country" and confvalues["countryFlags"]:
+                        print(" | " + getCountryFlag(request["data"][i][stat]) + request["data"][i][stat], end="")
+                    else:
+                        print(" | " + str(request["data"][i][stat]), end="")
                 print()
         else:
 
@@ -845,7 +858,10 @@ class RetroMC:
                             data = str(rawdata)
                         else:
                             data = f"{rawdata:.2f}"
-                    print(f" | {data:{widths[translator.get(index)]}}", end="")
+                    if stat == "country" and confvalues["countryFlags"]:
+                        print(f" | {getCountryFlag(data)+data:{widths[translator.get(index)]}}", end="")
+                    else:
+                        print(f" | {data:{widths[translator.get(index)]}}", end="")
                 print()
         print(f"\nTotal country count: {countryCount}\n")
 
@@ -924,8 +940,15 @@ class RetroMC:
         print("Balance: $" + str(round(printifexistsinlist(request5, "money"), 2)))
 
         print("\nOnline: " + str(request["online"]))
-        
-        print("GeoIP country code (can be inaccurate): " + str(printifexistsinlist(request5, "country", "Missing data :(")))
+
+        if confvalues["countryFlags"]:
+            print("GeoIP country code (can be inaccurate): ", end="")
+            try:
+                print(getCountryFlag(request5["country"]) + request5["country"])
+            except:
+                print("Missing data :(")
+        else:
+            print("GeoIP country code (can be inaccurate): " + str(printifexistsinlist(request5, "country", "Missing data :(")))
 
         print("\nPlaytime: " + str(round(request5["playTime"] / 60 / 60, 2)) + " hours")
         print("First join: " + unixtimetotime(request5["firstJoin"]))
