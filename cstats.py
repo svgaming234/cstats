@@ -358,6 +358,85 @@ def progressindicator(index):
         index -= 20
     return animation[index-1]
 
+def apiTestMode():
+    apis = (
+        ("https://api.retromc.org/api/v1/server/players",
+         "https://api.retromc.org/api/v1/server/chat",
+         "https://api.retromc.org/api/v1/server/tps",
+         "https://api.retromc.org/api/v1/village/getVillageList",
+         "https://api.retromc.org/api/v1/village/getVillage?uuid=6fa0551d-241a-4a70-a470-2a4ab14e5524",
+         "https://api.retromc.org/api/v1/nation/getNationList",
+         "https://api.retromc.org/api/v1/nation/getNation?uuid=e43c5f08-c815-40de-990f-449f8021a4c9",
+         #"https://api.retromc.org/api/v1/shop/getShops",
+         "https://api.retromc.org/api/v1/statistics/player?uuid=c085a228-0405-4b13-8192-b394c290fcaf",
+         "https://api.retromc.org/api/v1/statistics/leaderboard?key=blocksPlaced"),
+        ("https://statistics.retromc.org/api/nations",
+         "https://statistics.retromc.org/api/countries",
+         "https://statistics.retromc.org/api/shops",
+         "https://statistics.retromc.org/api/trades",
+         "https://statistics.retromc.org/api/online?username=Pilzhut5",
+         "https://statistics.retromc.org/api/user_villages?uuid=5aa96969-84c4-450c-b20a-0244ed713739",
+         "https://statistics.retromc.org/api/bans?uuid=1bcbd5e5-0a6a-4a2a-8b3b-a50f43f67bbc"),
+        ("https://servers.legacyminecraft.com/api/getStats",
+         "https://servers.legacyminecraft.com/api/getGlobalHistory",
+         "https://servers.legacyminecraft.com/api/getPlayersOnline?id=10"),
+        ("https://dashboard.retromc.org/api/me",)
+        )
+    print(c.aqua + "CSTATS API TEST MODE  - - -" + c.reset + "\n")
+    print("OFFICIAL RETROMC APIS")
+    for api in apis[0]:
+        try:
+            request, status = getapi(api)
+            print(api + "\t" + str(status) + "\t", end="")
+            if request["error"] == False:
+                print(c.aqua + "Success" + c.reset)
+            else:
+                print(c.red + "Failed" + c.reset)
+        except:
+            print(c.red + "FAILED" + c.reset)
+    print("\nUNOFFICIAL RETROMC APIS")
+    for api in apis[1]:
+        try:
+            request, status = getapi(api)
+            print(api + "\t" + str(status) + "\t", end="")
+            if api != apis[1][-1]:
+                if request["status"] == True:
+                    print(c.aqua + "Success" + c.reset)
+                else:
+                    print(c.red + "Failed" + c.reset)
+            else:
+                if request["bans"][0]["id"] == "9b53b":
+                    print(c.aqua + "Success" + c.reset)
+                else:
+                    print(c.red + "Failed" + c.reset)
+        except Exception as e:
+            print(c.red + "FAILED" + c.reset)
+            print(e)
+    print("\nLEGACYTRACKER APIS")
+    for api in apis[2]:
+        try:
+            request, status = getapi(api)
+            print(api + "\t" + str(status) + "\t", end="")
+            if request["success"] == True:
+                print(c.aqua + "Success" + c.reset)
+            else:
+                print(c.red + "Failed" + c.reset)
+        except:
+            print(c.red + "FAILED" + c.reset)
+    print("\nSECRET RETROMC DASHBOARD API") # way overselling it for what it is
+    for api in apis[3]:
+        try:
+            request, status = getapi(api)
+            print(api + "\t" + str(status) + "\t", end="")
+            if request["signedIn"] == False:
+                print(c.aqua + "Success" + c.reset)
+            else:
+                print(c.aqua + "Success" + c.reset)
+        except:
+            print(c.red + "FAILED" + c.reset)
+    print()
+    entertocontinue()
+
 def entertocontinue(message = None):
     # checking inside the function as jank fix to displayColors not applying to c.aqua declared within the function
     if message == None:
@@ -2097,6 +2176,7 @@ def options():
     print(c.aqua + "2) " + c.reset + "resetConfig")
     print(c.aqua + "3) " + c.reset + "showConfigPath")
     print(c.aqua + "4) " + c.reset + "updateCache")
+    print(c.aqua + "5) " + c.reset + "apiTest")
     print(c.aqua + "0) " + c.reset + "exit\n")
 
     choose = input("> ").lower()
@@ -2119,6 +2199,11 @@ def options():
     if choose == "4" or choose == "updateCache":
         cls()
         updateCache()
+        cls()
+        options()
+    if choose == "5" or choose == "apiTest":
+        cls()
+        apiTestMode()
         cls()
         options()
     elif choose == "0" or choose == "exit":
