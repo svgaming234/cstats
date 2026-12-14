@@ -368,21 +368,21 @@ def apiTestMode():
          "https://api.retromc.org/api/v1/nation/getNationList",
          "https://api.retromc.org/api/v1/nation/getNation?uuid=e43c5f08-c815-40de-990f-449f8021a4c9",
          #"https://api.retromc.org/api/v1/shop/getShops",
-         "https://api.retromc.org/api/v1/statistics/player?uuid=c085a228-0405-4b13-8192-b394c290fcaf",
+         "https://api.retromc.org/api/v1/statistics/player?uuid=c4de7343-9b36-436a-9db3-ea34535dcb3a",
          "https://api.retromc.org/api/v1/statistics/leaderboard?key=blocksPlaced"),
         ("https://statistics.retromc.org/api/nations",
          "https://statistics.retromc.org/api/countries",
          "https://statistics.retromc.org/api/shops",
          "https://statistics.retromc.org/api/trades",
          "https://statistics.retromc.org/api/online?username=Pilzhut5",
-         "https://statistics.retromc.org/api/user_villages?uuid=5aa96969-84c4-450c-b20a-0244ed713739",
-         "https://statistics.retromc.org/api/bans?uuid=1bcbd5e5-0a6a-4a2a-8b3b-a50f43f67bbc"),
+         "https://statistics.retromc.org/api/user_villages?uuid=c4de7343-9b36-436a-9db3-ea34535dcb3a",
+         "https://statistics.retromc.org/api/bans?uuid=2cfc6452-a6b4-4c49-982e-492eaa3a14ec"),
         ("https://servers.legacyminecraft.com/api/getStats",
          "https://servers.legacyminecraft.com/api/getGlobalHistory",
          "https://servers.legacyminecraft.com/api/getPlayersOnline?id=10"),
         ("https://dashboard.retromc.org/api/me",)
         )
-    print(c.aqua + "CSTATS API TEST MODE  - - -" + c.reset + "\n")
+    print(c.aqua + "CSTATS" + c.reset + " API TEST MODE  " + c.mcb + "=====" + c.mc3 + "=====" + c.mc7 + "=====" + c.mc8 + "=====" + c.reset + "\n")
     print("OFFICIAL RETROMC APIS")
     for api in apis[0]:
         try:
@@ -405,7 +405,7 @@ def apiTestMode():
                 else:
                     print(c.red + "Failed" + c.reset)
             else:
-                if request["bans"][0]["id"] == "9b53b":
+                if request["bans"][14]["id"] == "0b991":
                     print(c.aqua + "Success" + c.reset)
                 else:
                     print(c.red + "Failed" + c.reset)
