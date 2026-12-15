@@ -104,7 +104,29 @@ def generatefilestructure():
     cache = open(confpath + "uuidusernamecache", "a")
     cache.close()
 
-def generateconfig(confoption):
+# nested tuples, config section, name of config value, data type, default value
+# TODO maybe separate the config into different sections instead of putting everything in general
+# everything except the actual confvalues dictionary should support it now
+confvaluestodefine =  (
+    ("general", "checkForUpdates", bool, True),
+    ("general", "changeWindowTitle", bool, True),
+    ("general", "enableLegacyTrackerAutoRefresh", bool, True),
+    ("general", "enableChatAutoRefresh", bool, True),
+    ("general", "highlightBlackColorCodes", bool, False),
+    ("general", "defaultSubMenu", str, None),
+    ("general", "showLocationMaps", bool, True),
+    ("general", "showCharts", bool, True),
+    ("general", "compactLists", bool, False),
+    ("general", "dynamicListFormatFallback", bool, True),
+    ("general", "displayColors", bool, True),
+    ("general", "eightColorMode", bool, False),
+    ("general", "cliConfigEditing", bool, False),
+    ("general", "nationlistTreeMode", bool, False),
+    ("general", "showPlayersInNationTree", bool, False),
+    ("general", "countryFlags", bool, False)
+)
+
+def generateconfig(section, name, datatype, value):
     conf = configparser.ConfigParser()
     conf.optionxform = str
 
@@ -113,67 +135,28 @@ def generateconfig(confoption):
     except configparser.MissingSectionHeaderError:
         pass
 
+    # check if section of config option to be created 
     try:
-        conf["general"]
+        conf[section]
     except KeyError:
-        conf["general"] = {}
+        conf[section] = {}
 
-    if confoption == "checkForUpdates":
-        conf["general"]["checkForUpdates"] = "True"
-    elif confoption == "changeWindowTitle":
-        conf["general"]["changeWindowTitle"] = "True"
-    elif confoption == "enableLegacyTrackerAutoRefresh":
-        conf["general"]["enableLegacyTrackerAutoRefresh"] = "True"
-    elif confoption == "enableChatAutoRefresh":
-        conf["general"]["enableChatAutoRefresh"] = "True"
-    elif confoption == "highlightBlackColorCodes":
-        conf["general"]["highlightBlackColorCodes"] = "False"
-    elif confoption == "defaultSubMenu":
-        conf["general"]["defaultSubMenu"] = "None"
-    elif confoption == "showLocationMaps":
-        conf["general"]["showLocationMaps"] = "True"
-    elif confoption == "showCharts":
-        conf["general"]["showCharts"] = "True"
-    elif confoption == "compactLists":
-        conf["general"]["compactLists"] = "False"
-    elif confoption == "dynamicListFormatFallback":
-        conf["general"]["dynamicListFormatFallback"] = "True"
-    elif confoption == "displayColors":
-        conf["general"]["displayColors"] = "True"
-    elif confoption == "eightColorMode":
-        conf["general"]["eightColorMode"] = "False"
-    elif confoption == "cliConfigEditing":
-        conf["general"]["cliConfigEditing"] = "False"
-    elif confoption == "nationlistTreeMode":
-        conf["general"]["nationlistTreeMode"] = "False"
-    elif confoption == "showPlayersInNationTree":
-        conf["general"]["showPlayersInNationTree"] = "False"
-    elif confoption == "countryFlags":
-        conf["general"]["countryFlags"] = "False"
+    conf[section][name] = str(value)
 
     confini = open(confpath + "config.ini", "w")
     conf.write(confini)
     confini.close()
 
 def generateallconfigs():
-    generateconfig("checkForUpdates")
-    generateconfig("changeWindowTitle")
-    generateconfig("enableLegacyTrackerAutoRefresh")
-    generateconfig("enableChatAutoRefresh")
-    generateconfig("highlightBlackColorCodes")
-    generateconfig("defaultSubMenu")
-    generateconfig("showLocationMaps")
-    generateconfig("showCharts")
-    generateconfig("compactLists")
-    generateconfig("dynamicListFormatFallback")
-    generateconfig("displayColors")
-    generateconfig("eightColorMode")
-    generateconfig("cliConfigEditing")
-    generateconfig("nationlistTreeMode")
-    generateconfig("showPlayersInNationTree")
-    generateconfig("countryFlags")
+    for v in confvaluestodefine:
+        section = v[0]
+        name = v[1]
+        datatype = v[2]
+        value = v[3]
 
-def readconfig(confcategory, confoption):
+        generateconfig(section, name, datatype, value)
+
+def readconfig(section, name, datatype, value):
     global confvalues
 
     try:
@@ -183,46 +166,33 @@ def readconfig(confcategory, confoption):
 
     conf = configparser.ConfigParser()
     conf.optionxform = str
-    try:
-        conf.read(confpath + "config.ini")
-    except configparser.MissingSectionHeaderError:
-        cls()
-        print(c.red + "ERROR: Missing section headers! The config file will be reset upon pressing ENTER." + c.reset)
-        entertocontinue()
-        pass
+
+    conf.read(confpath + "config.ini")
 
     try:
-        confvalues[confoption] = conf.getboolean(confcategory, confoption)
+        if datatype is bool:
+            confvalues[name] = conf.getboolean(section, name)
+        elif datatype is int:
+            confvalues[name] = conf.getint(section, name)
+        elif datatype is float:
+            confvalues[name] = conf.getfloat(section, name)
+        elif datatype is str:
+            # there is no function to explicitly get a string since the other functions automatically convert the string to other data types
+            confvalues[name] = conf.get(section, name)
+        else:
+            raise ValueError("Invalid data type for config value " + name + " defined inside source code! This is not a configuration file issue.")
     except (configparser.NoOptionError, configparser.NoSectionError):
-        generateconfig(confoption)
-        readconfig(confcategory, confoption)
-    except ValueError:
-        try:
-            confvalues[confoption] = conf.get(confcategory, confoption)
-        except ValueError:
-            cls()
-            print(c.red + "ERROR: Invalid data type for \"" + confoption + "\"! This option must be \"True\" or \"False\"!\nThis option will be reset automatically after you press ENTER." + c.reset)
-            entertocontinue()
-            generateconfig(confoption)
-            readconfig(confcategory, confoption)
+        generateconfig(section, name, datatype, value)
+        readconfig(section, name, datatype, value)
 
 def readallconfigs():
-    readconfig("general", "checkForUpdates")
-    readconfig("general", "changeWindowTitle")
-    readconfig("general", "enableLegacyTrackerAutoRefresh")
-    readconfig("general", "enableChatAutoRefresh")
-    readconfig("general", "highlightBlackColorCodes")
-    readconfig("general", "defaultSubMenu")
-    readconfig("general", "showCharts")
-    readconfig("general", "showLocationMaps")
-    readconfig("general", "compactLists")
-    readconfig("general", "dynamicListFormatFallback")
-    readconfig("general", "displayColors")
-    readconfig("general", "eightColorMode")
-    readconfig("general", "cliConfigEditing")
-    readconfig("general", "nationlistTreeMode")
-    readconfig("general", "showPlayersInNationTree")
-    readconfig("general", "countryFlags")
+    for v in confvaluestodefine:
+        section = v[0]
+        name = v[1]
+        datatype = v[2]
+        value = v[3]
+
+        readconfig(section, name, datatype, value)
 
 def getapi(url, verify = True):
     request = requests.get(url, verify = verify)
