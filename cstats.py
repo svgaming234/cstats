@@ -627,6 +627,10 @@ class RetroMC:
         for flag in request2["flags"]:
             print(flag + ": " + str(request2["flags"][flag]))
 
+        print("\nActivity:\n")
+
+        rmc.printPayouts(request2["name"], request2["activity"], request2["payments"], nation=False)
+
         print("\nAssistants:")
         if len(request2["assistants"]) > 0:    
             for i in range(0, len(request2["assistants"])):
@@ -795,20 +799,33 @@ class RetroMC:
             
         print("\nActivity:\n")
 
-        print("Current activity week: " + request2["activity"]["currentWeek"])
-        print("Total activity score this week: " + str(round(request2["activity"]["currentWeekScore"], 2)))
+        rmc.printPayouts(request2["name"], request2["activity"], request2["payments"], nation=True)
 
-        print("\nHistorical activity and payouts (currently only showing last 10 weeks):\n\n")
+        print("\nView on J-Stats:\nhttps://statistics.retromc.org/nation/" + str(request2["uuid"]))
+
+        entertocontinue()
+        rmc.menu()
+
+    @staticmethod
+    def printPayouts(name, activity, payments, nation=False):
+        if nation:
+            activityObject = "nation"
+        else:
+            activityObject = "village"
+        print("Current activity week: " + activity["currentWeek"])
+        print("Total activity score this week: " + str(round(activity["currentWeekScore"], 2)))
+
+        print("\nHistorical activity and payouts:\n\n")
 
         # >1 because current week counts, while having no payment data
-        if len(request2["activity"]["weeks"]) > 1:
-            sortedweeks = sorted(request2["activity"]["weeks"], reverse=True)
+        if len(activity["weeks"]) > 1:
+            sortedweeks = sorted(activity["weeks"], reverse=True)
 
             maxScoreLength = 8
             maxPayoutLength = 6
             for week in sortedweeks:
-                weekscore = str(round(request2["activity"]["weeks"][week], 2)) if week in sortedweeks else " -- "
-                weekpayout = str(round(request2["payments"]["weeks"][week], 2)) if week in request2["payments"]["weeks"] else " --"
+                weekscore = str(round(activity["weeks"][week], 2)) if week in sortedweeks else " -- "
+                weekpayout = str(round(payments["weeks"][week], 2)) if week in payments["weeks"] else " --"
                 if len(weekscore) > maxScoreLength:
                     maxScoreLength = len(weekscore)
                 if len(weekpayout) > maxPayoutLength:
@@ -830,24 +847,19 @@ class RetroMC:
             for i, week in enumerate(sortedweeks):
                 print(listfmt.format(
                     week = sortedweeks[i],
-                    score = str(round(request2["activity"]["weeks"][sortedweeks[i]], 2)) if week in request2["activity"]["weeks"] else " -- ",
-                    payout = str(round(request2["payments"]["weeks"][sortedweeks[i]], 2)) if week in request2["payments"]["weeks"] else " --",
+                    score = str(round(activity["weeks"][sortedweeks[i]], 2)) if week in sortedweeks else " -- ",
+                    payout = str(round(payments["weeks"][sortedweeks[i]], 2)) if week in payments["weeks"] else " --",
                     maxScoreLength = maxScoreLength,
                     maxPayoutLength = maxPayoutLength
                     ))
             if confvalues["showCharts"] == True:
                 print("\nPayout chart:")
-                rmc.showActivityPayoutChart(str(request2["name"]), request2["activity"]["weeks"], request2["payments"]["weeks"], sortedweeks)
+                rmc.showActivityPayoutChart(name, activity["weeks"], payments["weeks"], sortedweeks)
         else:
             print("None yet...")
 
-        print("\nTotal lifetime nation score: " + str(round(request2["activity"]["lifetime"], 2)))
-        print("Total lifetime nation payout: $" + str(round(request2["payments"]["lifetime"], 2)))
-
-        print("\nView on J-Stats:\nhttps://statistics.retromc.org/nation/" + str(request2["uuid"]))
-
-        entertocontinue()
-        rmc.menu()
+        print(f"\nTotal lifetime {activityObject} score: " + str(round(activity["lifetime"], 2)))
+        print(f"Total lifetime {activityObject} payout: $" + str(round(payments["lifetime"], 2)))
 
     @staticmethod
     def countries():
