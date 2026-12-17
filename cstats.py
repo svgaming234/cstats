@@ -240,15 +240,19 @@ def uuidtousername(uuid):
     content = cache.readlines()
 
     # this code is so janky and unreadable but it works somehow
+
     for i in content:
+        # for each line in file, check if matching uuid is found, and if so return the line above (the username)
         if i == uuid + "\n":
             readline = content[content.index(i) - 1]
             return readline[:-1]
     else:
+        # if the entire line is read through and nothing is found, add a new entry to the cache
         try:
             request, status = getapi(mojangapiurl)
             username = request["name"]
         except:
+            # fall back to writing uuid instead of username in case of api issues (happens very often with mojang api, needs improvement)
             username = uuid
 
         cache.write(username + "\n" + uuid + "\n")
