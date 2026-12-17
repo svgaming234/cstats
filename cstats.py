@@ -1975,10 +1975,10 @@ def resetcache():
 
     choose = input("> ").lower()
 
-    if choose == "1" or choose == "yes":
+    if choose == "1" or choose == "yes" or choose == "y":
         cache = open(confpath + "uuidusernamecache", "w")
         cache.close()
-    elif choose == "0" or choose == "no" or choose == "exit":
+    elif choose == "0" or choose == "no" or choose == "n" or choose == "exit":
         return
     else:
         cls()
@@ -1994,12 +1994,12 @@ def resetconfig():
 
     choose = input("> ").lower()
 
-    if choose == "1" or choose == "yes":
+    if choose == "1" or choose == "yes" or choose == "y":
         cache = open(confpath + "config.ini", "w")
         cache.close()
         generateallconfigs()
         init()
-    elif choose == "0" or choose == "no" or choose == "exit":
+    elif choose == "0" or choose == "no" or choose == "n" or choose == "exit":
         return
     else:
         cls()
