@@ -241,7 +241,7 @@ def uuidtousername(uuid):
 
     # this code is so janky and unreadable but it works somehow
     for i in content:
-        if i.find(uuid) != -1:
+        if i == uuid + "\n":
             readline = content[content.index(i) - 1]
             return readline[:-1]
     else:
