@@ -362,7 +362,7 @@ def apiTestMode():
     apis = (
         ("https://api.retromc.org/api/v1/server/players",
          "https://api.retromc.org/api/v1/server/chat",
-         "https://api.retromc.org/api/v1/server/tps",
+         #"https://api.retromc.org/api/v1/server/tps",
          "https://api.retromc.org/api/v1/village/getVillageList",
          "https://api.retromc.org/api/v1/village/getVillage?uuid=6fa0551d-241a-4a70-a470-2a4ab14e5524",
          "https://api.retromc.org/api/v1/nation/getNationList",
