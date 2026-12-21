@@ -379,7 +379,10 @@ def apiTestMode():
          "https://statistics.retromc.org/api/bans?uuid=2cfc6452-a6b4-4c49-982e-492eaa3a14ec"),
         ("https://servers.legacyminecraft.com/api/getStats",
          "https://servers.legacyminecraft.com/api/getGlobalHistory",
-         "https://servers.legacyminecraft.com/api/getPlayersOnline?id=10"),
+         "https://servers.legacyminecraft.com/api/getPlayersOnline?id=10",
+         "https://servers.legacyminecraft.com/api/getPlayer?player=Pilzhut5",
+         "https://servers.legacyminecraft.com/api/getServerJoins?player=Pilzhut5&id=10",
+         "https://servers.legacyminecraft.com/api/getServerHistory?id=10"),
         ("https://dashboard.retromc.org/api/me",)
         )
     print(c.aqua + "CSTATS" + c.reset + " API TEST MODE  " + c.mcb + "=====" + c.mc3 + "=====" + c.mc7 + "=====" + c.mc8 + "=====" + c.reset + "\n")
