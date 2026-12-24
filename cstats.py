@@ -556,6 +556,8 @@ class RetroMC:
             }
         if confvalues["quickTopSearch"]:
             search = input("Quick village search: ")
+            if search in ("0", "exit"):
+                rmc.menu()
             print("\nDisplaying search results of RetroMC villages.\n")
         else:
             print("Displaying list of " + c.aqua + "all" + c.reset + " RetroMC villages.\n")
