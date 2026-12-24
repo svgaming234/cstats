@@ -123,7 +123,8 @@ confvaluestodefine =  (
     ("general", "cliConfigEditing", bool, False),
     ("general", "nationlistTreeMode", bool, False),
     ("general", "showPlayersInNationTree", bool, False),
-    ("general", "countryFlags", bool, False)
+    ("general", "countryFlags", bool, False),
+    ("general", "quickTopSearch", bool, False)
 )
 
 def generateconfig(section, name, datatype, value):
@@ -550,11 +551,33 @@ class RetroMC:
     @staticmethod
     def villagelist():
         request, status = getapi("https://api.retromc.org/api/v1/village/getVillageList")
-        print("Displaying list of " + c.aqua + "all" + c.reset + " RetroMC villages.\n")
         totalcount = len(request["villages"])
+        search = ""
+        villagesToPrint = {
+            "name": [],
+            "owner": [],
+            "uuid": []
+            }
+        if confvalues["quickTopSearch"]:
+            search = input("Quick village search: ")
+            if search in ("0", "exit"):
+                rmc.menu()
+            print("\nDisplaying search results of RetroMC villages.\n")
+        else:
+            print("Displaying list of " + c.aqua + "all" + c.reset + " RetroMC villages.\n")
+            searchIndex = {
+                "names": [],
+                "ownerName": [],
+                "ownerUuid": [],
+                "uuid": []
+                }
+        for i in range(totalcount):
+            if search in request["villages"][i]["name"] or search in request["villages"][i]["owner"] or search in request["villages"][i]["uuid"]:
+                for value in ("name", "owner", "uuid"):
+                    villagesToPrint[value].append(request["villages"][i][value])
         print("Total village count: " + str(totalcount) + "\n")
         nameColonWidth = 0
-        for i in range(0, totalcount):
+        for i in range(totalcount):
             nameLength = len(request["villages"][i]["name"])
             if nameLength > nameColonWidth:
                 nameColonWidth = nameLength
@@ -562,23 +585,61 @@ class RetroMC:
         if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
             print("\nOutput format:\nVillage name | Village owner | Village UUID\n")
             for i in range(totalcount):
-                print(f'{request["villages"][i]["name"]} | {uuidtousername(request["villages"][i]["owner"])} | {request["villages"][i]["uuid"]}')
+                print(f'{villagesToPrint["name"][i]} | {uuidtousername(villagesToPrint["owner"][i])} | {villagesToPrint["uuid"][i]}')
+                if confvalues["quickTopSearch"] == False:
+                    searchIndex["names"].append(request["villages"][i]["name"])
+                    searchIndex["ownerName"].append(uuidtousername(request["villages"][i]["owner"]))
+                    searchIndex["ownerUuid"].append(request["villages"][i]["owner"])
+                    searchIndex["uuid"].append(request["villages"][i]["uuid"])
         else:
             listfmt = "{name:{nameColWidth}} | {owner:36} | {villageuuid}"
 
             print(f"{'VILLAGE NAME':^{nameColonWidth}} | {'VILLAGE OWNER':^36} | {'VILLAGE UUID':^36}")
 
-            for i in range(0, totalcount): 
+            for i in range(len(villagesToPrint["name"])):
+                if confvalues["quickTopSearch"] == False:
+                    searchIndex["names"].append(request["villages"][i]["name"])
+                    searchIndex["ownerName"].append(uuidtousername(request["villages"][i]["owner"]))
+                    searchIndex["ownerUuid"].append(request["villages"][i]["owner"])
+                    searchIndex["uuid"].append(request["villages"][i]["uuid"])
                 print(listfmt.format(
-                    name = request["villages"][i]["name"], 
-                    owner = uuidtousername(request["villages"][i]["owner"]),
-                    villageuuid = request["villages"][i]["uuid"],
+                    name = villagesToPrint["name"][i],
+                    owner = uuidtousername(villagesToPrint["owner"][i]),
+                    villageuuid = villagesToPrint["uuid"][i],
                     nameColWidth = nameColonWidth
                 ))
 
         print("\nTotal village count: " + str(totalcount))
 
-        entertocontinue()
+        if confvalues["quickTopSearch"]:
+            entertocontinue()
+        else:
+            answer = None
+            while answer != "":
+                answer = input("\nPress " + c.aqua + "ENTER" + c.reset + " to return to the previous menu, or type to search: ")
+                if answer != "":
+                    print("\nSearch results:\n")
+                    itemsToPrint = set() # a bit jank syntax, but works, only alternative I see would be: iTP={0}; iTP.clear()
+                    for key in searchIndex.keys():
+                        for index, element in enumerate(searchIndex[key]):
+                            if answer in element:
+                                itemsToPrint.add(index)
+                    if len(itemsToPrint) < 1:
+                        print("No search results")
+                    else:
+                        if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
+                            print("\nOutput format:\nVillage name | Village owner | Village UUID\n")
+                            listfmt = "{name} | {owner} | {villageuuid}"
+                        else:
+                            print(f"{'VILLAGE NAME':^{nameColonWidth}} | {'VILLAGE OWNER':^36} | {'VILLAGE UUID':^36}")
+                            listfmt = "{name:{nameColWidth}} | {owner:36} | {villageuuid}"
+                        for index in itemsToPrint:
+                            print(listfmt.format(
+                                name = searchIndex["names"][index],
+                                owner = searchIndex["ownerName"][index],
+                                villageuuid = searchIndex["uuid"][index],
+                                nameColWidth = nameColonWidth
+                                ))
         rmc.menu()
 
     @staticmethod
