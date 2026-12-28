@@ -85,6 +85,23 @@ Defaults to False.
 .B showPlayersInNationTree
 Also shows players in the aforementioned tree view. Can be pretty slow due and can also cause problems due to Mojang API rate limiting.
 Defaults to False.
+.TP
+.B quickTopSearch
+Enables quick village search, which asks for a search term before it resolves all player UUIDs, which massively increases the speed for users that don't have have a big cache yet and just want to search for something.
+The downside is that quick village search doesn't support searching for village owner names, which is a thing that is possible with the default search mode.
+Defaults to False.
+.TP
+.B guiEditor
+Lets you specify a custom editor command for editing the configuration file.
+If None, cstats will try to find a good editor for you.
+Defaults to None.
+.TP
+.B
+cliEditor
+Lets you specify a custom editor command for editing the configuration file.
+If None, cstats will try to find a good editor for you.
+Only works when cliConfigEditing is enabled.
+Defaults to None.
 
 .SH SEE ALSO
 .BR cstats (1)
