@@ -118,13 +118,14 @@ confvaluestodefine =  (
     ("general", "dynamicListFormatFallback", bool, True),
     ("general", "displayColors", bool, True),
     ("general", "eightColorMode", bool, False),
-    ("general", "cliConfigEditing", bool, False),
     ("general", "nationlistTreeMode", bool, False),
     ("general", "showPlayersInNationTree", bool, False),
     ("general", "countryFlags", bool, False),
     ("general", "quickTopSearch", bool, False),
-    ("general", "guiEditor", str, None),
-    ("general", "cliEditor", str, None)
+
+    ("editor", "cliConfigEditing", bool, False),
+    ("editor", "guiEditor", str, None),
+    ("editor", "cliEditor", str, None)
 )
 
 def generateconfig(section, name, datatype, value):
@@ -2218,9 +2219,9 @@ def showconfigpath():
     print("You will be returned to the previous menu if you choose to open the file in a text editor automatically.\n")
     
     cmdline = None
-    if confvalues["general"]["cliConfigEditing"]:
-        if confvalues["general"]["cliEditor"] != "None":
-            cmdline = confvalues["general"]["cliEditor"].split()
+    if confvalues["editor"]["cliConfigEditing"]:
+        if confvalues["editor"]["cliEditor"] != "None":
+            cmdline = confvalues["editor"]["cliEditor"].split()
         else:
             if platform.system() == "Windows":
                 if shutil.which("edit"):
@@ -2247,8 +2248,8 @@ def showconfigpath():
                 if cmdline == None and shutil.which("xdg-open"):
                     cmdline = ["xdg-open"]
     else:
-        if confvalues["general"]["guiEditor"] != "None":
-            cmdline = confvalues["general"]["guiEditor"].split()
+        if confvalues["editor"]["guiEditor"] != "None":
+            cmdline = confvalues["editor"]["guiEditor"].split()
         else:
             if platform.system() == "Windows":
                 if shutil.which("notepad"):
@@ -2267,7 +2268,7 @@ def showconfigpath():
 
         if choice == "1" or choice.startswith("open"):
             cmdline.append(Path(confpath) / "config.ini")
-            if confvalues["general"]["cliConfigEditing"]:
+            if confvalues["editor"]["cliConfigEditing"]:
                 subprocess.run(cmdline)
             else:
                 subprocess.Popen(cmdline, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
