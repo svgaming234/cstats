@@ -1039,7 +1039,7 @@ class RetroMC:
         overallWidth = len(str(unixtimetotime(request["rows"][0]["newestAt"]))) + 21
         for w in widths.values():
             overallWidth += w
-        if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
+        if confvalues["general"]["compactLists"] or confvalues["general"]["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
             print("\nOutput format:\nDate & Time | Customer | Item | Bought | Sold | Net | Shop\n")
             for row in request["rows"]:
                 print(f'{unixtimetotime(row["oldestAt"])} | {row["customer"]} | {row["itemLabel"]} | {row["boughtUnits"]} | {row["soldUnits"]} | {("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$")} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
