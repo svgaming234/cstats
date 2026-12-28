@@ -2241,7 +2241,7 @@ def showconfigpath():
                 if os.getenv("EDITOR"):
                     cmdline = [os.getenv("EDITOR")]
                 else:
-                    for editor in (["editor"], ["nano"], ["emacs"], ["vim"], ["vi"], ["busybox", "vi"], ["ed"]):
+                    for editor in (["editor"], ["nano"], ["emacs"], ["nvim"], ["vim"], ["vi"], ["busybox", "vi"], ["ed"]):
                         if shutil.which(editor[0]):
                             cmdline = editor
                             break
