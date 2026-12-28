@@ -1005,6 +1005,45 @@ class RetroMC:
         print(f"Total lifetime {activityObject} payout: $" + str(round(payments["lifetime"], 2)))
 
     @staticmethod
+    def trades():
+        print("Displaying " + c.aqua + "recent" + c.reset + " RetroMC trades.\n")
+        request, status = getapi("https://statistics.retromc.org/api/trades")
+        if request["mode"] != "groups":
+            print(c.red + "Unknown mode!" + c.reset)
+        widths = {
+            "customer": 8,
+            "itemLabel": 4,
+            "boughtUnits": 6,
+            "soldUnits": 4,
+            "owner": 5,
+            "net": 3
+            }
+        for row in request["rows"]:
+            for stat in ("customer", "itemLabel", "boughtUnits", "soldUnits"):
+                if len(str(row[stat])) > widths[stat]:
+                    widths[stat] = len(str(row[stat]))
+            netwidth = len(("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$"))
+            if netwidth > widths["net"]:
+                widths["net"] = netwidth
+            ownerwidth = len(f'{row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
+            if ownerwidth > widths["owner"]:
+                widths["owner"] = ownerwidth
+        overallWidth = len(str(unixtimetotime(request["rows"][0]["newestAt"]))) + 21
+        for w in widths.values():
+            overallWidth += w
+        if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
+            print("\nOutput format:\nDate & Time | Customer | Item | Bought | Sold | Net | Shop\n")
+            for row in request["rows"]:
+                print(f'{unixtimetotime(row["oldestAt"])} | {row["customer"]} | {row["itemLabel"]} | {row["boughtUnits"]} | {row["soldUnits"]} | {("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$")} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
+        else:
+            print(f'{"DATE & TIME":^{len(str(unixtimetotime(request["rows"][0]["newestAt"])))}} | {"CUSTOMER":^{widths["customer"]}} | {"ITEM":^{widths["itemLabel"]}} | {"BOUGHT":^{widths["boughtUnits"]}} | {"SOLD":^{widths["soldUnits"]}} | {"NET":^{widths["net"]}} | {"OWNER":^{widths["owner"]}}')
+            for row in request["rows"]:
+                print(f'{unixtimetotime(row["oldestAt"]):{len(str(unixtimetotime(request["rows"][0]["newestAt"])))}} | {row["customer"]:{widths["customer"]}} | {row["itemLabel"]:{widths["itemLabel"]}} | {row["boughtUnits"]:{widths["boughtUnits"]}} | {row["soldUnits"]:{widths["soldUnits"]}} | {("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$"):{widths["net"]}} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
+
+        entertocontinue()
+        rmc.menu()
+
+    @staticmethod
     def countries():
         request, status = getapi("https://statistics.retromc.org/api/countries")
         countryCount = len(request["data"])
@@ -1425,6 +1464,7 @@ class RetroMC:
             print(c.aqua + "8) " + c.reset + "nationlist")
             print(c.aqua + "9) " + c.reset + "nationdetails")
             print(c.aqua + "10) " + c.reset + "countries")
+            print(c.aqua + "11) " + c.reset + "trades")
             print(c.aqua + "0) " + c.reset + "exit")
 
             print("\nThis program is still a work in progress, report issues to SvGaming")
@@ -1461,6 +1501,9 @@ class RetroMC:
             elif choose == "10" or choose == "countries":
                 cls()
                 rmc.countries()
+            elif choose == "11" or choose == "trades":
+                cls()
+                rmc.trades()
             elif choose == "0" or choose == "exit":
                 main()
             else:
