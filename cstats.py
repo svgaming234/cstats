@@ -1008,10 +1008,25 @@ class RetroMC:
     def countries():
         request, status = getapi("https://statistics.retromc.org/api/countries")
         countryCount = len(request["data"])
+
         print("Displaying a list of " + c.aqua + "all" + c.reset + " countries.\n")
-        widths = [7, 6, 8, 7, 14, 6, 6, 4, 5, 6, 8, 7]
+        widths = {
+            "country": 7,
+            "players": 7,
+            "activePlayers": 6,
+            "playTime": 8,
+            "metersTraveled": 8,
+            "economy": 7,
+            "activeEconomy": 14,
+            "blocksPlaced": 6,
+            "blocksDestroyed": 6,
+            "creaturesKilled": 4,
+            "playersKilled": 5,
+            "playerDeaths": 6
+            }
+
         for country in request["data"]:
-            for i, stat in enumerate(country):
+            for stat in country:
                 if isinstance(country[stat], str):
                     w = len(country[stat])
                 else:
@@ -1019,9 +1034,9 @@ class RetroMC:
                         w = len(str(country[stat]))
                     else:
                         w = len(f"{country[stat]:.2f}")
-                if widths[i] < w:
-                    widths[i] = w
-        overallWidth = sum(widths) + len(str(countryCount)) + len(widths)*3
+                if widths[stat] < w:
+                    widths[stat] = w
+        overallWidth = sum(widths.values()) + len(str(countryCount)) + len(widths)*3
         if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
             print("\nOutput format:\n# | Country | Players | Active | Playtime | Distance | Economy | Active Economy | Placed | Broken | Mobs | Kills | Deaths\n")
             for i in range(countryCount):
@@ -1033,37 +1048,22 @@ class RetroMC:
                         print(" | " + str(request["data"][i][stat]), end="")
                 print()
         else:
-
-            translator = {0: 11,
-                          1: 0,
-                          2: 1,
-                          3: 2,
-                          4: 10,
-                          5: 3,
-                          6: 4,
-                          7: 5,
-                          8: 6,
-                          9: 7,
-                          10: 8,
-                          11: 9
-                          }
-
-            print(f'{"#":^{len(str(countryCount))}} | {"COUNTRY":^{widths[11]}} | {"PLAYERS":^{widths[0]}} | {"ACTIVE":^{widths[1]}} | {"PLAYTIME":^{widths[2]}} | {"DISTANCE":^{widths[10]}} | {"ECONOMY":^{widths[3]}} | {"ACTIVE ECONOMY":^{widths[4]}} | {"PLACED":^{widths[5]}} | {"BROKEN":^{widths[6]}} | {"MOBS":^{widths[7]}} | {"KILLS":^{widths[8]}} | {"DEATHS":^{widths[9]}}')
+            print(f'{"#":^{len(str(countryCount))}} | {"COUNTRY":^{widths["country"]}} | {"PLAYERS":^{widths["players"]}} | {"ACTIVE":^{widths["activePlayers"]}} | {"PLAYTIME":^{widths["playTime"]}} | {"DISTANCE":^{widths["metersTraveled"]}} | {"ECONOMY":^{widths["economy"]}} | {"ACTIVE ECONOMY":^{widths["activeEconomy"]}} | {"PLACED":^{widths["blocksPlaced"]}} | {"BROKEN":^{widths["blocksDestroyed"]}} | {"MOBS":^{widths["creaturesKilled"]}} | {"KILLS":^{widths["playersKilled"]}} | {"DEATHS":^{widths["playerDeaths"]}}')
             for i in range(countryCount):
                 print(f"{i+1:{len(str(countryCount))}}", end="")
-                for index, stat in enumerate(("country", "players", "activePlayers", "playTime", "metersTraveled", "economy", "activeEconomy", "blocksPlaced", "blocksDestroyed", "creaturesKilled", "playersKilled", "playerDeaths")):
+                for stat in ("country", "players", "activePlayers", "playTime", "metersTraveled", "economy", "activeEconomy", "blocksPlaced", "blocksDestroyed", "creaturesKilled", "playersKilled", "playerDeaths"):
                     rawdata = request["data"][i][stat]
                     if isinstance(rawdata, str):
-                        data = rawdata
+                        if stat == "country" and confvalues["countryFlags"]:
+                            data = getCountryFlag(request["data"][i][stat]) + rawdata
+                        else:
+                            data = rawdata
                     else:
                         if rawdata == round(rawdata):
                             data = str(rawdata)
                         else:
                             data = f"{rawdata:.2f}"
-                    if stat == "country" and confvalues["countryFlags"]:
-                        print(f" | {getCountryFlag(data)+data:{widths[translator.get(index)]}}", end="")
-                    else:
-                        print(f" | {data:{widths[translator.get(index)]}}", end="")
+                    print(f" | {data:{widths[stat]}}", end="")
                 print()
         print(f"\nTotal country count: {countryCount}\n")
 
