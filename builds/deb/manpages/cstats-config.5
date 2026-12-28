@@ -28,6 +28,11 @@ Defaults to True.
 When enabled, legacytracker (option 4 in the main menu) will refresh automatically.
 Defaults to True
 .TP
+.B enableChatAutoRefresh
+Enables automatic refreshing of the RetroMC chat viewer every 2 seconds.
+Useful for keeping track of what happens in-game. Old messages won't be cleared.
+Defaults to True.
+.TP
 .B highlightBlackColorCodes
 Makes cstats use dark grey for black colors, to make text using that color more visible on dark backgrounds.
 Defaults to False.
@@ -36,13 +41,13 @@ Defaults to False.
 Changes the default submenu that cstats shows after startup. Accepts digits 0-4, 8, 9, as well as the option names.
 Defaults to None.
 .TP
-.B showCharts
-Enables charts for RetroMC leaderboards and nation activity payouts. The charts use box-drawing and block characters.
-Defaults to True.
-.TP
 .B showLocationMaps
 Enabled location maps for RetroMC, which show a specific position on the map relative to the spawn point.
 Location maps are used in villagedetails and playerstats.
+Defaults to True.
+.TP
+.B showCharts
+Enables charts for RetroMC leaderboards and nation activity payouts. The charts use box-drawing and block characters.
 Defaults to True.
 .TP
 .B compactLists
@@ -59,23 +64,8 @@ Defaults to True.
 Toggle to enable/disable all colors in cstats. This can be useful for IDEs or terminals that don't support color codes.
 Defaults to False.
 .TP
-.B enableChatAutoRefresh
-Enables automatic refreshing of the RetroMC chat viewer every 2 seconds.
-Useful for keeping track of what happens in-game. Old messages won't be cleared.
-Defaults to True.
-.TP
 .B eightColorMode
 Remaps all color codes to use only 8 base colors for terminals that don't support more than eight colors, like on Solaris and DragonFlyBSD.
-Defaults to False.
-.TP
-.B cliConfigEditing
-Enables the use of command line text editors within the cstats window for editing the configuration file.
-On non macOS UNIX like systems, it checks for editors in this order:
-.BR $EDITOR ", " editor ", " nano ", " emacs ", " vim ", " vi ", " ed
-Defaults to False.
-.TP
-.B countryFlags
-Makes cstats use unicode country flags in RetroMC countries and playerstats. Not supported by many terminals.
 Defaults to False.
 .TP
 .B nationlistTreeMode
@@ -86,9 +76,19 @@ Defaults to False.
 Also shows players in the aforementioned tree view. Can be pretty slow due and can also cause problems due to Mojang API rate limiting.
 Defaults to False.
 .TP
+.B countryFlags
+Makes cstats use unicode country flags in RetroMC countries and playerstats. Not supported by many terminals.
+Defaults to False.
+.TP
 .B quickTopSearch
 Enables quick village search, which asks for a search term before it resolves all player UUIDs, which massively increases the speed for users that don't have have a big cache yet and just want to search for something.
 The downside is that quick village search doesn't support searching for village owner names, which is a thing that is possible with the default search mode.
+Defaults to False.
+.TP
+.B cliConfigEditing
+Enables the use of command line text editors within the cstats window for editing the configuration file.
+On non macOS UNIX like systems, it checks for editors in this order:
+.BR $EDITOR ", " editor ", " nano ", " emacs ", " nvim ", " vim ", " vi ", " ed
 Defaults to False.
 .TP
 .B guiEditor
