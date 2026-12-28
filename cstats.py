@@ -124,7 +124,9 @@ confvaluestodefine =  (
     ("general", "nationlistTreeMode", bool, False),
     ("general", "showPlayersInNationTree", bool, False),
     ("general", "countryFlags", bool, False),
-    ("general", "quickTopSearch", bool, False)
+    ("general", "quickTopSearch", bool, False),
+    ("general", "guiEditor", str, None),
+    ("general", "cliEditor", str, None)
 )
 
 def generateconfig(section, name, datatype, value):
@@ -2212,39 +2214,45 @@ def showconfigpath():
     
     cmdline = None
     if confvalues["cliConfigEditing"]:
-        if platform.system() == "Windows":
-            if shutil.which("edit"):
-                cmdline = ["edit"]
-            elif shutil.which("notepad"):
-                cmdline = ["notepad"]
-        elif platform.system() == "Darwin":
-            if shutil.which("nano"):
-                cmdline = ["nano"]
-            elif shutil.which("emacs"):
-                cmdline = ["emacs"]
-            elif shutil.which("vi"):
-                cmdline = ["vi"]
-            elif shutil.which("open"):
-                cmdline = ["open", "-t"]
+        if confvalues["cliEditor"] != "None":
+            cmdline = confvalues["cliEditor"].split()
         else:
-            if os.getenv("EDITOR"):
-                cmdline = [os.getenv("EDITOR")]
+            if platform.system() == "Windows":
+                if shutil.which("edit"):
+                    cmdline = ["edit"]
+                elif shutil.which("notepad"):
+                    cmdline = ["notepad"]
+            elif platform.system() == "Darwin":
+                if shutil.which("nano"):
+                    cmdline = ["nano"]
+                elif shutil.which("emacs"):
+                    cmdline = ["emacs"]
+                elif shutil.which("vi"):
+                    cmdline = ["vi"]
+                elif shutil.which("open"):
+                    cmdline = ["open", "-t"]
             else:
-                for editor in (["editor"], ["nano"], ["emacs"], ["vim"], ["vi"], ["busybox", "vi"], ["ed"]):
-                    if shutil.which(editor[0]):
-                        cmdline = editor
-                        break
-            if cmdline == None and shutil.which("xdg-open"):
-                cmdline = ["xdg-open"]
+                if os.getenv("EDITOR"):
+                    cmdline = [os.getenv("EDITOR")]
+                else:
+                    for editor in (["editor"], ["nano"], ["emacs"], ["vim"], ["vi"], ["busybox", "vi"], ["ed"]):
+                        if shutil.which(editor[0]):
+                            cmdline = editor
+                            break
+                if cmdline == None and shutil.which("xdg-open"):
+                    cmdline = ["xdg-open"]
     else:
-        if platform.system() == "Windows":
-            if shutil.which("notepad"):
-                cmdline = ["notepad"]
-        elif platform.system() == "Darwin":
-            if shutil.which("open"):
-                cmdline = ["open", "-t"]
-        elif shutil.which("xdg-open"):
-            cmdline = ["xdg-open"]
+        if confvalues["guiEditor"] != "None":
+            cmdline = confvalues["guiEditor"].split()
+        else:
+            if platform.system() == "Windows":
+                if shutil.which("notepad"):
+                    cmdline = ["notepad"]
+            elif platform.system() == "Darwin":
+                if shutil.which("open"):
+                    cmdline = ["open", "-t"]
+            elif shutil.which("xdg-open"):
+                cmdline = ["xdg-open"]
 
     if cmdline != None:
         print(c.aqua + "1) " + c.reset + "open config.ini")
