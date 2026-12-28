@@ -124,7 +124,8 @@ confvaluestodefine =  (
     ("general", "nationlistTreeMode", bool, False),
     ("general", "showPlayersInNationTree", bool, False),
     ("general", "countryFlags", bool, False),
-    ("general", "quickTopSearch", bool, False)
+    ("general", "quickTopSearch", bool, False),
+    ("general", "osProgressIndicator", str, None)
 )
 
 def generateconfig(section, name, datatype, value):
@@ -305,11 +306,13 @@ def updateCache():
 {'Currently at:':>30} {i+1}
 
 {progressindicator(i+1):^52}"""
+            systemProgress(int(((i+1)/len(UUIDs))*100))
             cls()
             print("\n"*(upperSpace-1))
             for line in updateScreen.split("\n"):
                 print(" "*leftSpace + line)
             uuidtousername(uuid)
+        systemProgress(0, state=False)
         entertocontinue()
 
 def progressbar(percentage):
@@ -332,6 +335,10 @@ def progressindicator(index):
     while index > 20:
         index -= 20
     return animation[index-1]
+
+def systemProgress(percentage, state=True):
+    if confvalues["osProgressIndicator"] == "True" or (confvalues["osProgressIndicator"] == "None" and platform.system() == "Windows" and platform.release() == "11"):
+        print("\x1b]9;4;" + str(int(state)) + ";" + str(percentage) + "\x07", end="")
 
 def entertocontinue(message = None):
     # checking inside the function as jank fix to displayColors not applying to c.aqua declared within the function
@@ -585,6 +592,7 @@ class RetroMC:
         if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
             print("\nOutput format:\nVillage name | Village owner | Village UUID\n")
             for i in range(totalcount):
+                systemProgress(int(100*(i/totalcount)))
                 print(f'{villagesToPrint["name"][i]} | {uuidtousername(villagesToPrint["owner"][i])} | {villagesToPrint["uuid"][i]}')
                 if confvalues["quickTopSearch"] == False:
                     searchIndex["names"].append(request["villages"][i]["name"])
@@ -602,6 +610,7 @@ class RetroMC:
                     searchIndex["ownerName"].append(uuidtousername(request["villages"][i]["owner"]))
                     searchIndex["ownerUuid"].append(request["villages"][i]["owner"])
                     searchIndex["uuid"].append(request["villages"][i]["uuid"])
+                systemProgress(int(100*(i/totalcount)))
                 print(listfmt.format(
                     name = villagesToPrint["name"][i],
                     owner = uuidtousername(villagesToPrint["owner"][i]),
@@ -609,6 +618,7 @@ class RetroMC:
                     nameColWidth = nameColonWidth
                 ))
 
+        systemProgress(0, state=False)
         print("\nTotal village count: " + str(totalcount))
 
         if confvalues["quickTopSearch"]:
@@ -721,7 +731,8 @@ class RetroMC:
         totalcount = len(request["nations"])
         if confvalues["nationlistTreeMode"]:
             print("Displaying tree of " + c.aqua + "all" + c.reset + " RetroMC nations.\n\n.")
-            for nation in request["nations"]:
+            for index, nation in enumerate(request["nations"]):
+                systemProgress(int(100*(index/totalcount)))
                 request2, status2 = getapi("https://api.retromc.org/api/v1/nation/getNation?uuid=" + nation["uuid"])
                 if nation == request["nations"][-1:][0]:
                     print("\u2514\u2500\u2500 "+nation["name"])
@@ -762,6 +773,7 @@ class RetroMC:
                                     print(f"{f}   {fi}   \u2514\u2500\u2500 " + uuidtousername(member))
                                 else:
                                     print(f"{f}   {fi}   \u251c\u2500\u2500 " + uuidtousername(member))
+            systemProgress(0, state=False)
         else:
             print("Displaying list of " + c.aqua + "all" + c.reset + " RetroMC nations.\n")
             nameColonWidth = 11
@@ -775,6 +787,7 @@ class RetroMC:
             if confvalues["compactLists"] or confvalues["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
                 print("\nOutput format: Nation name | Nation owner | Total villages | Nation UUID\n")
                 for i in range(totalcount):
+                    systemProgress(int(100*(i/totalcount)))
                     print(f'{request["nations"][i]["name"]} | {uuidtousername(request["nations"][i]["owner"])} | {request["nations"][i]["villages"]} | {request["nations"][i]["uuid"]}')
             else:
                 listfmt = "{name:{nameColonWidth}} | {owner:36} | {villages:{villageCountWidth}} | {nationuuid}"
@@ -782,6 +795,7 @@ class RetroMC:
                 print(f'{"NATION NAME":^{nameColonWidth}} | {"NATION OWNER":^36} | {"TOTAL VILLAGES":^{villageCountWidth}} | {"NATION UUID":^36}')
 
                 for i in range(0, totalcount):
+                    systemProgress(int(100*(i/totalcount)))
                     print(listfmt.format(
                         name = request["nations"][i]["name"],
                         owner = uuidtousername(request["nations"][i]["owner"]),
@@ -790,7 +804,7 @@ class RetroMC:
                         nameColonWidth = nameColonWidth,
                         villageCountWidth = villageCountWidth
                     ))
-
+        systemProgress(0, state=False)
         print("\nTotal nation count: " + str(totalcount))
 
         entertocontinue()
@@ -1911,12 +1925,13 @@ def serverping():
 
     if timedout:
         print(c.yellow + "\nNOTE: When testing ping multiple times quickly in a row timeouts can start to appear.\nWait a bit and try again." + c.reset)
-    
+
     entertocontinue()
     main()
 
 def loadingscreen(totalcount, current):
     print("\rLoading server information... (" + c.aqua + str(round(current / totalcount * 100, 1)) + "%" + c.reset + ")", end = "", flush = True)
+    systemProgress(int(round(current / totalcount * 100, 0)))
 
 def sortbycount(infoapi):
     return infoapi["count"]
@@ -1948,6 +1963,7 @@ def ltthread(stopevent, init = False):
             request3, status3 = getapi("https://servers.legacyminecraft.com/api/getPlayersOnline?id=" + str(request2["servers"][i]["id"]))
             request3.update(request2["servers"][i])
             serverlist.append(request3)
+        systemProgress(0, state=False)
         cls()
         serverlist.sort(key = sortbycount, reverse = True)
 
