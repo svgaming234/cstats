@@ -1532,6 +1532,14 @@ class RetroMC:
             print("\u251c" + "\u2500"*(mapWidth-2) + "\u2524")
         Xcol = round((x/30000)*(actualMapWidth/2))+(round(actualMapWidth/2))
         Xline = round((z/30000)*(actualMapHeight/2))+(round(actualMapHeight/2))
+        if Xcol > actualMapWidth:
+            Xcol = actualMapWidth
+        elif Xcol < 0:
+            Xcol = 1
+        if Xline > actualMapHeight:
+            Xline = actualMapHeight
+        elif Xline < 0:
+            Xline = 1
         midPoint = (round(actualMapWidth/2), round(actualMapHeight/2))
         if bigMap == True:
             if world == "retromc":
