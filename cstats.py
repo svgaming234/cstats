@@ -1101,7 +1101,7 @@ class RetroMC:
                 for stat in ("country", "players", "activePlayers", "playTime", "metersTraveled", "economy", "activeEconomy", "blocksPlaced", "blocksDestroyed", "creaturesKilled", "playersKilled", "playerDeaths"):
                     rawdata = request["data"][i][stat]
                     if isinstance(rawdata, str):
-                        if stat == "country" and confvalues["countryFlags"]:
+                        if stat == "country" and confvalues["general"]["countryFlags"]:
                             data = getCountryFlag(request["data"][i][stat]) + rawdata
                         else:
                             data = rawdata
