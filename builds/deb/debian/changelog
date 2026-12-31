@@ -1,25 +1,22 @@
 cstats (0.13.0) stable; urgency=medium
 
-# cstats v0.13.0 has been released!
-Changelog:
-
   * **Hotfix: Fix crash when viewing Skylands or Farlands villages on RMC location map** (by Pilzhut5)
-  * Added automatic refresh to RMC chat (by Plizhut5)
+  * Added automatic refresh to RMC chat (by Pilzhut5)
     * This can be disabled by toggling enableChatAutoRefresh to False
   * Added API test mode to settings (by Pilzhut5)
   * Added RMC trades option (by Pilzhut5)
   * Added search to RMC villagelist (by Pilzhut5)
-  * By toggling quickTopSearch to True, the village list can also be searched without having to wait for the whole list to process
+    * By toggling quickTopSearch to True, the village list can also be searched without having to wait for the whole list to process
   * Added nationlist tree mode (by Pilzhut5)
-  * This can be enabled by setting nationlistTreeMode to true, and showPlayersInNationTree can be toggled on to display members as well
+    * This can be enabled by setting nationlistTreeMode to true, and showPlayersInNationTree can be toggled on to display members as well
   * Added GUI and CLI editor configuration options for opening config file within cstats (by Pilzhut5)
-  * These can be tweaked using cliConfigEditing, guiEditor and cliEditor under the editor section of the config file
+    * These can be tweaked using cliConfigEditing, guiEditor and cliEditor under the editor section of the config file
   * Fix various issues in RMC payout charts, enable payout charts for RMC villagedetails, improve payout table formatting (by Pilzhut5)
   * Config file internal code cleanup and addition of config section support
   * Added 8 color mode for older terminal support (by Pilzhut5)
-  * This can be enabled by toggling eightColorMode to True
+    * This can be enabled by toggling eightColorMode to True
   * Added country flag emoji support to RMC countries (by Pilzhut5)
-  * This can be enabled by toggling countryFlags to True
+    * This can be enabled by toggling countryFlags to True
   * Clean up RMC countries code (by Pilzhut5)
   * Added additional splash texts (by Pilzhut5)
   * .deb packaging improvements (by Pilzhut5)
@@ -29,16 +26,14 @@ Changelog:
   * Fix location maps saying "nothin" due to debug print statement (by Pilzhut5)
   * Use more up to date URL for Mojang API endpoints (by Pilzhut5)
 
-Arch Linux AUR package: https://aur.archlinux.org/packages/cstats
-Get the latest release here: https://github.com/svgaming234/cstats/releases/latest
- -- svgaming234 <svgaming234@gmail.com>  Mon, 28 Dec 2026 23:02:00 +0200
+ -- svgaming234 <svgaming234@gmail.com>  Mon, 28 Dec 2026 23:02:00 +0100
 
 cstats (0.12.1) stable; urgency=medium
 
   * Fix crash when using the showConfigPath option on Linux and other Unix-like systems without the xdg-open command 
   * Fix various crashes with RMC playerstats caused by missing API data 
 
- -- svgaming234 <svgaming234@gmail.com>  Thu, 3 Dec 2026 01:06:00 +0200
+ -- svgaming234 <svgaming234@gmail.com>  Thu, 3 Dec 2026 01:06:00 +0100
 
 cstats (0.12.0) stable; urgency=medium
 
@@ -56,7 +51,7 @@ cstats (0.12.0) stable; urgency=medium
   * Add displayColors toggle in config file
   * Remove RetroMC money leaderboard option as the RetroMC API no longer seems to provide it (by Pilzhut5)
 
- -- svgaming234 <svgaming234@gmail.com>  Sat, 21 Nov 2026 19:32:00 +0200
+ -- svgaming234 <svgaming234@gmail.com>  Sat, 21 Nov 2026 19:32:00 +0100
 
 cstats (0.11.0) stable; urgency=medium
 
