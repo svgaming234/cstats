@@ -1030,7 +1030,7 @@ class RetroMC:
             for stat in ("customer", "itemLabel", "boughtUnits", "soldUnits"):
                 if len(str(row[stat])) > widths[stat]:
                     widths[stat] = len(str(row[stat]))
-            netwidth = len(("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$"))
+            netwidth = len(("$"+str(round(row["soldMoney"]-row["boughtMoney"], 2))).replace("$-", "-$"))
             if netwidth > widths["net"]:
                 widths["net"] = netwidth
             ownerwidth = len(f'{row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
@@ -1042,11 +1042,11 @@ class RetroMC:
         if confvalues["general"]["compactLists"] or confvalues["general"]["dynamicListFormatFallback"] and overallWidth > getTerminalWidth():
             print("\nOutput format:\nDate & Time | Customer | Item | Bought | Sold | Net | Shop\n")
             for row in request["rows"]:
-                print(f'{unixtimetotime(row["oldestAt"])} | {row["customer"]} | {row["itemLabel"]} | {row["boughtUnits"]} | {row["soldUnits"]} | {("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$")} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
+                print(f'{unixtimetotime(row["oldestAt"])} | {row["customer"]} | {row["itemLabel"]} | {row["boughtUnits"]} | {row["soldUnits"]} | {("$"+str(round(row["soldMoney"]-row["boughtMoney"], 2))).replace("$-", "-$")} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
         else:
             print(f'{"DATE & TIME":^{len(str(unixtimetotime(request["rows"][0]["newestAt"])))}} | {"CUSTOMER":^{widths["customer"]}} | {"ITEM":^{widths["itemLabel"]}} | {"BOUGHT":^{widths["boughtUnits"]}} | {"SOLD":^{widths["soldUnits"]}} | {"NET":^{widths["net"]}} | {"OWNER":^{widths["owner"]}}')
             for row in request["rows"]:
-                print(f'{unixtimetotime(row["oldestAt"]):{len(str(unixtimetotime(request["rows"][0]["newestAt"])))}} | {row["customer"]:{widths["customer"]}} | {row["itemLabel"]:{widths["itemLabel"]}} | {row["boughtUnits"]:{widths["boughtUnits"]}} | {row["soldUnits"]:{widths["soldUnits"]}} | {("$"+str(row["soldMoney"]-row["boughtMoney"])).replace("$-", "-$"):{widths["net"]}} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
+                print(f'{unixtimetotime(row["oldestAt"]):{len(str(unixtimetotime(request["rows"][0]["newestAt"])))}} | {row["customer"]:{widths["customer"]}} | {row["itemLabel"]:{widths["itemLabel"]}} | {row["boughtUnits"]:{widths["boughtUnits"]}} | {row["soldUnits"]:{widths["soldUnits"]}} | {("$"+str(round(row["soldMoney"]-row["boughtMoney"], 2))).replace("$-", "-$"):{widths["net"]}} | {row["owner"]} ({row["signs"][0]["x"]}, {row["signs"][0]["y"]}, {row["signs"][0]["z"]} @ {row["signs"][0]["world"]})')
 
         entertocontinue()
         rmc.menu()
